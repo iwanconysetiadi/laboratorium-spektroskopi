@@ -166,12 +166,13 @@ function draw(){
  benchCam.pitch+=(benchCam.tPitch-benchCam.pitch)*0.1;
  benchCam.zoom+=(benchCam.tZoom-benchCam.zoom)*0.12;
 
- const yaw=benchCam.yaw,pitch=benchCam.pitch;
+ const isPortrait=W<640&&Ht>W*0.85;
+ const yaw=benchCam.yaw,pitch=Math.min(1.48,benchCam.pitch+(isPortrait&&benchCam.preset!=='top'?0.08:0));
  const cyYaw=Math.cos(yaw),syYaw=Math.sin(yaw);
  const cp=Math.cos(pitch),sp=Math.sin(pitch);
  const camDist=1120,targetZ=54;
- const focal=Math.min(W*1.12,Ht*2.05)*benchCam.zoom;
- const ox=W*0.5,oy=Ht*(0.54-0.04*(pitch/1.5));
+ const focal=(isPortrait?Math.min(W*1.34,Ht*1.85):Math.min(W*1.12,Ht*2.05))*benchCam.zoom;
+ const ox=W*0.5,oy=Ht*(isPortrait?0.52:0.54-0.04*(pitch/1.5));
  const eyeX=camDist*cp*syYaw,eyeY=camDist*cp*cyYaw,eyeZ=targetZ+camDist*sp;
 
  const proj=(x,y,z)=>{
