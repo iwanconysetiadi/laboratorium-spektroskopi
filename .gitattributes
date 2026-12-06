@@ -144,3 +144,9 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# PWA install icons must be stored as real Git blobs so static hosts such as
+# Vercel can serve valid PNG bytes without requiring Git LFS during builds.
+icon-180.png          -filter -diff -merge -text
+icon-192.png          -filter -diff -merge -text
+icon-512.png          -filter -diff -merge -text
