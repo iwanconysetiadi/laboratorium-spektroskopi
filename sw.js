@@ -1,5 +1,5 @@
 const prefix='optical-lab:'+self.registration.scope+':';
-const cacheName=prefix+'v6-pwa-install';
+const cacheName=prefix+'v7-spectroscopy-labs';
 const shell=['index.html','apple-ui.css','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(p=>new URL(p,self.registration.scope).href);
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(cacheName).then(c=>c.addAll(shell).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==cacheName)await caches.delete(k);await self.clients.claim()})()));
