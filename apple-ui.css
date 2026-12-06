@@ -101,10 +101,22 @@ header {
   min-height: 64px;
   padding: 0 clamp(16px, 2.8vw, 36px);
   border-bottom: 1px solid var(--hairline);
-  background: rgba(9, 12, 17, 0.74);
+  background: transparent;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Keep backdrop-filter on ::before so header never traps position:fixed mobile nav */
+header::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(9, 12, 17, 0.78);
   backdrop-filter: saturate(190%) blur(28px);
   -webkit-backdrop-filter: saturate(190%) blur(28px);
+  content: "";
+  pointer-events: none;
 }
 
 .brand {
@@ -138,9 +150,11 @@ header nav {
   justify-self: center;
   display: inline-flex;
   align-items: center;
+  width: auto;
   height: 40px;
   padding: 3px;
   gap: 3px;
+  overflow: visible;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.055);
@@ -1124,7 +1138,8 @@ details[open] > summary::after {
   padding: 0 16px 14px;
 }
 
-.layout aside label {
+.layout aside label,
+#phoneSheet aside label {
   display: block;
   margin: 10px 0;
   padding: 11px 13px;
@@ -1136,17 +1151,20 @@ details[open] > summary::after {
   transition: border-color 150ms ease, background 150ms ease;
 }
 
-.layout aside label:hover {
+.layout aside label:hover,
+#phoneSheet aside label:hover {
   border-color: rgba(255, 255, 255, 0.11);
   background: rgba(255, 255, 255, 0.042);
 }
 
-.layout aside select {
+.layout aside select,
+#phoneSheet aside select {
   margin-top: 8px;
   width: 100%;
 }
 
-.layout aside input[type="number"] {
+.layout aside input[type="number"],
+#phoneSheet aside input[type="number"] {
   float: right;
   min-height: 30px;
   width: 74px;
@@ -2533,13 +2551,33 @@ details[open] > summary::after {
       var(--bg-base);
   }
 
+  /* Base touch target sizing placed FIRST so compact pill bars can override cleanly */
+  button,
+  select,
+  summary {
+    min-height: 44px;
+  }
+
+  input[type="number"],
+  input:not([type]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
   header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     min-height: 54px;
     padding: calc(7px + env(safe-area-inset-top)) 14px 7px;
-    background: rgba(8, 11, 16, 0.8);
+    background: transparent;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  header::before {
+    background: rgba(8, 11, 16, 0.82);
   }
 
   .brand {
@@ -2568,6 +2606,7 @@ details[open] > summary::after {
   .mobileTools button,
   :root:not([data-theme]) .mobileTools button {
     min-height: 34px;
+    height: 34px;
     padding: 5px 11px;
     border: 1px solid rgba(90, 200, 250, 0.26);
     border-radius: 999px;
@@ -2577,7 +2616,7 @@ details[open] > summary::after {
   }
 
   main {
-    padding: 14px 12px calc(92px + env(safe-area-inset-bottom));
+    padding: 14px 12px calc(98px + env(safe-area-inset-bottom));
   }
 
   .workspaceHero {
@@ -2589,24 +2628,29 @@ details[open] > summary::after {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     margin: 2px 2px 16px;
+  }
+
+  .phoneIntro > div {
+    min-width: 0;
+    flex: 1;
   }
 
   .phoneIntro h1 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(26px, 7.2vw, 33px);
+    font-size: clamp(25px, 6.8vw, 32px);
     font-weight: 720;
     line-height: 1.08;
     letter-spacing: -0.04em;
   }
 
   .phoneIntro output {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 6px;
-    max-width: 58vw;
+    max-width: 100%;
     margin-top: 5px;
     color: var(--ink-secondary);
     font-family: var(--font-mono);
@@ -2649,20 +2693,24 @@ details[open] > summary::after {
     height: 17px;
   }
 
-  /* Floating Frosted Bottom Tab Bar */
+  /* Floating Frosted Bottom Tab Bar (Pinned to Viewport Bottom) */
   header nav {
     position: fixed;
-    inset: auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;
-    z-index: 40;
+    top: auto;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 10px;
+    z-index: 60;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     width: auto;
     height: auto;
     padding: 5px;
     gap: 3px;
+    overflow: hidden;
     border: 1px solid var(--hairline-strong);
     border-radius: 20px;
-    background: rgba(20, 25, 34, 0.86);
+    background: rgba(18, 23, 32, 0.9);
     box-shadow: var(--shadow-float);
     backdrop-filter: saturate(190%) blur(28px);
     -webkit-backdrop-filter: saturate(190%) blur(28px);
@@ -2670,8 +2718,12 @@ details[open] > summary::after {
 
   header nav button,
   :root:not([data-theme]) header nav button {
+    display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: 3px;
+    min-width: 0;
     height: auto;
     min-height: 52px;
     padding: 6px 4px;
@@ -2680,6 +2732,8 @@ details[open] > summary::after {
     background: transparent !important;
     font-size: 10.5px;
     font-weight: 590;
+    line-height: 1.15;
+    white-space: nowrap;
     box-shadow: none !important;
   }
 
@@ -2746,12 +2800,36 @@ details[open] > summary::after {
     right: 10px;
   }
 
+  .camBar {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .camBar::-webkit-scrollbar {
+    display: none;
+  }
+
   .camBar button,
   :root:not([data-theme]) .camBar button {
-    min-height: 30px;
-    height: 30px;
-    padding: 0 9px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 10px;
     font-size: 11px;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .focusBtn,
+  :root:not([data-theme]) button.focusBtn,
+  #inspectSignal,
+  :root:not([data-theme]) #inspectSignal,
+  .zoomCluster button,
+  :root:not([data-theme]) .zoomCluster button,
+  .axisSeg button,
+  :root:not([data-theme]) .axisSeg button {
+    min-height: 34px;
+    height: 34px;
   }
 
   .orbitHint {
@@ -2852,7 +2930,8 @@ details[open] > summary::after {
   :root:not([data-theme]) .analysisNav button {
     width: auto;
     white-space: nowrap;
-    min-height: 38px;
+    min-height: 36px;
+    height: 36px;
     padding: 7px 13px;
     border-radius: 999px;
     scroll-snap-align: start;
@@ -2954,8 +3033,17 @@ details[open] > summary::after {
 
   #phoneSheet aside {
     display: flex;
+    flex-direction: column;
+    width: 100%;
     border: 0;
+    padding: 0;
     background: transparent;
+  }
+
+  #phoneSheet aside input[type="number"] {
+    min-height: 34px;
+    width: 82px;
+    margin-top: -6px;
   }
 
   #phoneSheet aside > h2:first-child,
@@ -3019,26 +3107,14 @@ details[open] > summary::after {
   }
 
   #phoneSheet .insNav button {
-    min-height: 40px;
+    min-height: 38px;
+    height: 38px;
   }
 
   #phoneSheet input[type="range"]::-webkit-slider-thumb {
     width: 24px;
     height: 24px;
     margin-top: -10px;
-  }
-
-  input[type="number"],
-  input:not([type]),
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
-
-  button,
-  select,
-  summary {
-    min-height: 44px;
   }
 }
 
