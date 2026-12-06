@@ -562,15 +562,107 @@ function draw(){
  if(hudLam)hudLam.textContent=BB?'250–900 nm · Broadband':'λ '+lam+' nm · Laser';
  if(hudDet)hudDet.textContent='Detektor '+({f:'0° UV-Vis',s:'90° Fluoresensi',b:'180° Raman'}[activeDet]);
 }
-function axes(g,ymax,lab){g.strokeStyle='rgba(148,163,184,0.16)';g.fillStyle='#94a3b8';g.font='11px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';g.lineWidth=1;
-for(let x=300;x<=900;x+=100){const px=(x-250)/650*760+30;g.beginPath();g.moveTo(px,10);g.lineTo(px,160);g.stroke();g.fillText(x,px-9,176)}
-g.fillText('λ (nm)',760,186);g.fillText(lab,34,22)}
-function plot1(){const g=$('p1').getContext('2d');g.clearRect(0,0,800,190);
-const X=x=>(x-250)/650*760+30;let mx=.01;const ys=[];for(let x=250;x<=900;x+=2){const a=E(x)*L*c*1e-6;ys.push(a);mx=Math.max(mx,a)}
-mx*=1.15;axes(g,mx,'A (maks '+mx.toFixed(2)+')');
-g.strokeStyle='#6d86ff';g.lineWidth=2;g.beginPath();ys.forEach((a,i)=>{const px=X(250+i*2),py=160-a/mx*150;i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();
-if(m.phi>0){g.strokeStyle='#4fd6a0';g.beginPath();for(let x=250;x<=900;x+=2){const py=160-gs(x,m.em[0],m.em[1])*m.phi*120;x==250?g.moveTo(X(x),py):g.lineTo(X(x),py)}g.stroke()}
-if(m.phi>0){const fx=[];let fm=1e-9;for(let x=250;x<=900;x+=2){const a=E(x)*L*c*1e-6,v=a*Math.pow(10,-a/2);fx.push(v);fm=Math.max(fm,v)}g.strokeStyle='#ffa94d';g.lineWidth=2;g.setLineDash([4,3]);g.beginPath();fx.forEach((v,i)=>{const py=160-v/fm*110;i?g.lineTo(X(250+i*2),py):g.moveTo(X(250+i*2),py)});g.stroke();g.setLineDash([])}const q=rgb(lam);if(BB)return;g.strokeStyle=`rgb(${q})`;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(lam),10);g.lineTo(X(lam),160);g.stroke();g.setLineDash([])}
+function fitCv(id){
+ const cv=$(id);if(!cv||!cv.clientWidth||!cv.clientHeight)return null;
+ const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2);
+ const bw=Math.round(W*dpr),bh=Math.round(H*dpr);
+ if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ return {cv,g,W,H};
+}
+function drawSpecStrip(g,x0,y,w,h){
+ const grd=g.createLinearGradient(x0,0,x0+w,0);
+ grd.addColorStop(0,'#4c1d95');grd.addColorStop(0.2,'#7c3aed');grd.addColorStop(0.32,'#3b82f6');
+ grd.addColorStop(0.4,'#06b6d4');grd.addColorStop(0.48,'#22c55e');grd.addColorStop(0.56,'#eab308');
+ grd.addColorStop(0.64,'#f97316');grd.addColorStop(0.76,'#ef4444');grd.addColorStop(0.9,'#7f1d1d');grd.addColorStop(1,'#3b1c26');
+ g.fillStyle=grd;g.fillRect(x0,y,w,h);
+}
+function drawWaveAxes(g,W,H,padL,padR,padT,padB,yTicks,topLabel){
+ const pw=W-padL-padR,ph=H-padT-padB,yBot=padT+ph;
+ g.font='11px ui-monospace,SFMono-Regular,Menlo,monospace';
+ // Horizontal grid & Y labels
+ yTicks.forEach(([frac,txt],idx)=>{
+  const py=yBot-frac*ph;
+  g.strokeStyle=idx===0?'rgba(148,163,184,0.28)':'rgba(148,163,184,0.11)';g.lineWidth=1;
+  g.beginPath();g.moveTo(padL,py);g.lineTo(W-padR,py);g.stroke();
+  g.fillStyle='#94a3b8';g.textAlign='right';g.textBaseline='middle';
+  g.fillText(txt,padL-8,py);
+ });
+ // Vertical grid & wavelength ticks (adaptive spacing for narrow phones)
+ const step=W<420?150:100;
+ for(let wl=300;wl<=900;wl+=step){
+  const px=padL+(wl-250)/650*pw;
+  g.strokeStyle='rgba(148,163,184,0.11)';g.lineWidth=1;
+  g.beginPath();g.moveTo(px,padT);g.lineTo(px,yBot);g.stroke();
+  g.fillStyle='#94a3b8';g.textAlign='center';g.textBaseline='top';
+  g.fillText(String(wl),px,yBot+10);
+ }
+ drawSpecStrip(g,padL,yBot+2,pw,4);
+ g.fillStyle='#64748b';g.textAlign='right';g.textBaseline='top';g.fillText('λ (nm)',W-padR,yBot+24);
+ g.fillStyle='#cbd5e1';g.font='600 11.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';
+ g.textAlign='left';g.textBaseline='top';g.fillText(topLabel,padL,8);
+ return {pw,ph,yBot};
+}
+function plot1(){
+ const ctx=fitCv('p1');
+ const ys=[];let mx=0.01,absPeakLam=m.abs[0]?.[0]||350,absPeakVal=0;
+ for(let x=250;x<=900;x+=2){const a=E(x)*L*c*1e-6;ys.push([x,a]);if(a>absPeakVal){absPeakVal=a;absPeakLam=x}if(a>mx)mx=a}
+ mx*=1.16;
+ // Update live KPI cards for Profil Spektral
+ const p1s=$('p1Stats');
+ if(p1s){
+  const Tpct=Math.pow(10,-A)*100;
+  const stokes=m.phi>0?Math.max(0,Math.round(m.em[0]-absPeakLam)):0;
+  p1s.innerHTML=
+   '<div class="specKpi"><span>λ Maks Absorpsi</span><strong>'+absPeakLam+' nm</strong><small>A maks '+absPeakVal.toFixed(2)+'</small></div>'+
+   '<div class="specKpi"><span>Emisi &amp; Stokes</span><strong>'+(m.phi>0?m.em[0]+' nm':'Tidak ada')+'</strong><small>'+(m.phi>0?'Δλ Stokes ≈ '+stokes+' nm':'Relaksasi non-radiatif')+'</small></div>'+
+   '<div class="specKpi"><span>Pada λ Sumber</span><strong>'+(BB?'Broadband':'A = '+A.toFixed(3))+'</strong><small>'+(BB?'250–900 nm':'%T ≈ '+Tpct.toFixed(1)+'%')+'</small></div>'+
+   '<div class="specKpi"><span>Rendemen (Φ)</span><strong>'+(m.phi>0?m.phi.toFixed(2):'0.00')+'</strong><small>'+(m.phi>0.5?'Fluoresensi kuat':m.phi>0?'Fluoresensi sedang':'Non-fluoresen')+'</small></div>';
+ }
+ if(!ctx)return;
+ const {g,W,H}=ctx,padL=48,padR=16,padT=32,padB=40;
+ const yTicks=[0,0.25,0.5,0.75,1].map(f=>[f,(mx*f).toFixed(mx<1?2:1)]);
+ const {pw,ph,yBot}=drawWaveAxes(g,W,H,padL,padR,padT,padB,yTicks,'Absorbansi A · Emisi & Eksitasi Relatif');
+ const X=x=>padL+(x-250)/650*pw,Y=a=>yBot-(a/mx)*ph;
+ // Absorption area + curve
+ g.beginPath();ys.forEach(([x,a],i)=>{const px=X(x),py=Y(a);i?g.lineTo(px,py):g.moveTo(px,py)});
+ const aGrad=g.createLinearGradient(0,padT,0,yBot);aGrad.addColorStop(0,'rgba(96,165,250,0.28)');aGrad.addColorStop(1,'rgba(96,165,250,0.01)');
+ g.save();g.lineTo(X(900),yBot);g.lineTo(X(250),yBot);g.closePath();g.fillStyle=aGrad;g.fill();g.restore();
+ g.strokeStyle='#60a5fa';g.lineWidth=2.3;g.beginPath();ys.forEach(([x,a],i)=>{const px=X(x),py=Y(a);i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();
+ // Peak dot on absorption
+ if(absPeakVal>0.01){
+  const apx=X(absPeakLam),apy=Y(absPeakVal);
+  g.fillStyle='#60a5fa';g.beginPath();g.arc(apx,apy,4,0,6.283);g.fill();
+  g.font='600 10.5px ui-monospace,monospace';g.textAlign='center';g.textBaseline='bottom';g.fillText(absPeakLam+' nm',apx,apy-7);
+ }
+ // Emission area + curve
+ if(m.phi>0){
+  const ePts=[];for(let x=250;x<=900;x+=2)ePts.push([x,gs(x,m.em[0],m.em[1])*m.phi]);
+  const eY=v=>yBot-v*ph*0.86;
+  const eGrad=g.createLinearGradient(0,padT,0,yBot);eGrad.addColorStop(0,'rgba(52,211,153,0.26)');eGrad.addColorStop(1,'rgba(52,211,153,0.01)');
+  g.save();g.beginPath();ePts.forEach(([x,v],i)=>{i?g.lineTo(X(x),eY(v)):g.moveTo(X(x),eY(v))});g.lineTo(X(900),yBot);g.lineTo(X(250),yBot);g.closePath();g.fillStyle=eGrad;g.fill();g.restore();
+  g.strokeStyle='#34d399';g.lineWidth=2.3;g.beginPath();ePts.forEach(([x,v],i)=>{i?g.lineTo(X(x),eY(v)):g.moveTo(X(x),eY(v))});g.stroke();
+  const epx=X(m.em[0]),epy=eY(m.phi);
+  g.fillStyle='#34d399';g.beginPath();g.arc(epx,epy,4,0,6.283);g.fill();
+  g.font='600 10.5px ui-monospace,monospace';g.textAlign='center';g.textBaseline='bottom';g.fillText(m.em[0]+' nm',epx,epy-7);
+  // Excitation (inner filter) dashed curve
+  const fx=[];let fm=1e-9;for(let x=250;x<=900;x+=2){const a=E(x)*L*c*1e-6,v=a*Math.pow(10,-a/2);fx.push([x,v]);if(v>fm)fm=v}
+  g.save();g.strokeStyle='#ff9f0a';g.lineWidth=1.9;g.setLineDash([5,4]);g.beginPath();
+  fx.forEach(([x,v],i)=>{const py=yBot-(v/fm)*ph*0.76;i?g.lineTo(X(x),py):g.moveTo(X(x),py)});g.stroke();g.restore();
+ }
+ // Active Laser Marker
+ if(!BB){
+  const lx=X(lam),q=rgb(lam);
+  g.save();g.strokeStyle=`rgb(${q})`;g.lineWidth=1.8;g.setLineDash([5,4]);
+  g.beginPath();g.moveTo(lx,padT);g.lineTo(lx,yBot);g.stroke();g.setLineDash([]);
+  const tag='λ '+lam+' nm';g.font='600 10.5px ui-monospace,monospace';
+  const tw=g.measureText(tag).width+12,tx=Math.max(padL+2,Math.min(W-padR-tw-2,lx-tw/2));
+  g.fillStyle=`rgba(${q},0.22)`;g.strokeStyle=`rgba(${q},0.8)`;g.lineWidth=1;
+  g.beginPath();g.roundRect(tx,padT+4,tw,18,6);g.fill();g.stroke();
+  g.fillStyle='#f8fafc';g.textAlign='center';g.textBaseline='middle';g.fillText(tag,tx+tw/2,padT+13.5);
+  g.restore();
+ }
+}
 const markedBins=[null,null];
 let activeMarker=0, referenceCurve=null;
 let channelWidth=1,displayBins=650,binPitch=760/650;
@@ -582,36 +674,74 @@ const detKey=()=>document.querySelector('input[name=det]:checked').value;
 const midpoint=i=>250+(i+.5)*channelWidth;
 const ramanShift=(laser,wavelength)=>1e7*(1/laser-1/wavelength);
 function plot2(){
- const g=$('p2').getContext('2d'), key=detKey(), h=groupedCounts(H[key]), log=$('log').checked;
+ const key=detKey(), h=groupedCounts(H[key]), log=$('log').checked;
  const ref=referenceCurve;
  const scale=(v,n)=>ref?(n?1000*v/n:0):v;
  const transform=v=>log?Math.log10(1+v):v;
  const live=h.slice(0,displayBins).map(v=>scale(v,S.n));
  const saved=ref?groupedCounts(ref.bins).map(v=>scale(v,ref.n)):[];
- const top=Math.max(...live,...saved,0.001),height=v=>140*transform(v)/transform(top);
- const cv=$('p2'),px=Math.ceil(cv.clientWidth*Math.min(devicePixelRatio||1,3));if(px>0&&cv.width!==px){cv.width=px;cv.height=Math.round(px*190/800)}g.setTransform(cv.width/800,0,0,cv.height/190,0,0);g.clearRect(0,0,800,190);
- axes(g,top,(ref?'Per 1.000 foton datang':'Foton per bin')+' · '+(log?'log₁₀(1 + y)':'linear')+' · maks '+Number(top.toPrecision(3)));
- live.forEach((v,i)=>{const size=height(v);g.fillStyle='rgb('+rgb(midpoint(i))+')';g.fillRect(30+i*binPitch,160-size,binPitch*.92,size)});
- if(ref){g.strokeStyle='#fff';g.lineWidth=1.7;g.setLineDash([5,3]);g.beginPath();saved.forEach((v,i)=>{const x=30+(i+.5)*binPitch,y=160-height(v);if(i)g.lineTo(x,y);else g.moveTo(x,y)});g.stroke();g.setLineDash([])}
+ const top=Math.max(...live,...saved,0.001);
+ const totalDet=h.reduce((s,v)=>s+v,0);
+ let pkIdx=0,pkVal=0;h.forEach((v,i)=>{if(v>pkVal){pkVal=v;pkIdx=i}});
+ const p2s=$('p2Stats');
+ if(p2s){
+  const ang={f:'0° UV-Vis',s:'90° Fluor.',b:'180° Raman'}[key];
+  p2s.innerHTML=
+   '<div class="specKpi"><span>Detektor Aktif</span><strong>'+ang+'</strong><small>'+(log?'Skala log₁₀':'Skala linear')+' · bin '+channelWidth+' nm</small></div>'+
+   '<div class="specKpi"><span>Foton Tertangkap</span><strong>'+totalDet+'</strong><small>dari '+S.n+' foton datang</small></div>'+
+   '<div class="specKpi"><span>Puncak Terkuat</span><strong>'+(pkVal>0?Math.round(midpoint(pkIdx))+' nm':'—')+'</strong><small>'+(pkVal>0?pkVal+' foton di bin puncak':'Menunggu foton')+'</small></div>';
+ }
  markedBins.forEach((i,k)=>{
   const name=k?'B':'A', out=$('read'+name);
   if(i===null){out.textContent=name+' · Belum dipilih';return}
-  const x=30+(i+.5)*binPitch;g.strokeStyle=k?'#ffba89':'#b7acff';g.fillStyle=g.strokeStyle;g.beginPath();g.moveTo(x,28);g.lineTo(x,160);g.stroke();g.fillText(name,x+2,k?45:33);
   let t=name+' · '+(250+channelWidth*i)+'–'+(250+channelWidth*(i+1))+' nm · '+h[i]+' foton';
   if(ref)t+=' · per 1.000: aktif '+live[i].toFixed(2)+', pembanding '+saved[i].toFixed(2);
-  if(!BB&&key==='b')t+=' · Raman ≈ '+Math.round(ramanShift(lam,midpoint(i)))+' cm⁻¹ (pusat bin)';
+  if(!BB&&key==='b')t+=' · Raman ≈ '+Math.round(ramanShift(lam,midpoint(i)))+' cm⁻¹';
   out.textContent=t;
  });
  const [a,b]=markedBins;
- $('readDiff').textContent=a===null||b===null?'Δλ · Pasang A dan B':'Δλ (B − A) = '+(channelWidth*(b-a))+' nm · pusat bin';
+ $('readDiff').textContent=a===null||b===null?'Δλ · Pasang A dan B':'Δλ (B − A) = '+(channelWidth*(b-a))+' nm';
  $('keepCurve').disabled=!S.n||!h.slice(0,displayBins).some(Boolean);
+ const ctx=fitCv('p2');if(!ctx)return;
+ const {cv,g,W,H:Ch}=ctx,padL=48,padR=16,padT=32,padB=40;
+ const yTicks=[0,0.33,0.66,1].map(f=>{
+  const val=log?Math.pow(10,f*Math.log10(1+top))-1:top*f;
+  return [f,val<10?val.toFixed(val===0?0:1):Math.round(val).toString()];
+ });
+ const {pw,ph,yBot}=drawWaveAxes(g,W,Ch,padL,padR,padT,padB,yTicks,(ref?'Per 1.000 foton datang':'Foton per bin')+' · '+(log?'log₁₀(1 + y)':'linear')+' · maks '+Number(top.toPrecision(3)));
+ cv._plotBounds={padL,pw};
+ const bp=pw/displayBins,height=v=>ph*0.94*transform(v)/transform(top);
+ // Histogram bars with crisp spectral color
+ live.forEach((v,i)=>{
+  if(v<=0)return;
+  const sz=Math.max(1.5,height(v)),bx=padL+i*bp,bw=Math.max(1.2,bp*0.92);
+  g.fillStyle='rgb('+rgb(midpoint(i))+')';
+  g.fillRect(bx,yBot-sz,bw,sz);
+ });
+ // Reference dashed curve
+ if(ref){
+  g.save();g.strokeStyle='#f8fafc';g.lineWidth=1.9;g.setLineDash([5,3]);g.beginPath();
+  saved.forEach((v,i)=>{const x=padL+(i+0.5)*bp,y=yBot-height(v);i?g.lineTo(x,y):g.moveTo(x,y)});
+  g.stroke();g.restore();
+ }
+ // Markers A & B with rounded pill badges
+ markedBins.forEach((i,k)=>{
+  if(i===null)return;
+  const x=padL+(i+0.5)*bp,col=k?'#ff9f0a':'#a78bfa';
+  g.save();g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash([4,3]);
+  g.beginPath();g.moveTo(x,padT);g.lineTo(x,yBot);g.stroke();g.setLineDash([]);
+  g.fillStyle=col;g.beginPath();g.roundRect(x+4,padT+4+k*22,20,17,5);g.fill();
+  g.fillStyle='#05070b';g.font='700 10.5px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(k?'B':'A',x+14,padT+13+k*22);g.restore();
+ });
 }
 function selectMarker(k){activeMarker=k;['markA','markB'].forEach((id,j)=>$(id).setAttribute('aria-pressed',String(j===k)))}
 $('markA').onclick=()=>selectMarker(0);$('markB').onclick=()=>selectMarker(1);
 $('p2').onclick=e=>{
- const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)*800/rect.width;
- if(x<30||x>790)return;
- markedBins[activeMarker]=Math.min(displayBins-1,Math.floor((x-30)/binPitch));selectMarker(1-activeMarker);plot2()
+ const cv=e.currentTarget,rect=cv.getBoundingClientRect(),b=cv._plotBounds||{padL:48,pw:rect.width-64};
+ const lx=e.clientX-rect.left-b.padL;
+ if(lx<0||lx>b.pw)return;
+ markedBins[activeMarker]=Math.max(0,Math.min(displayBins-1,Math.floor(lx/b.pw*displayBins)));selectMarker(1-activeMarker);plot2()
 };
 $('p2').onkeydown=e=>{
  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
@@ -625,13 +755,70 @@ $('keepCurve').onclick=()=>{
 };
 $('dropCurve').onclick=()=>{referenceCurve=null;$('comparison').hidden=true;plot2()};
 function hex(g,cx,cy,r){g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g[i?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}g.closePath();g.stroke();g.beginPath();g.arc(cx,cy,r*.6,0,6.3);g.stroke()}
-function drawSt(){const g=$('st').getContext('2d');g.clearRect(0,0,300,120);g.strokeStyle='#cfe0ff';g.fillStyle='#cfe0ff';g.lineWidth=2;g.font='13px system-ui';const k=$('mol').value;
-if(k=='poli'){const n=+$('nconj').value,N=2*n,dx=Math.min(26,270/N);const pt=i=>[15+i*dx,i%2?45:75];
-for(let j=0;j<N-1;j++){const a=pt(j),b=pt(j+1);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();if(j%2==0){g.beginPath();g.moveTo(a[0],a[1]+5);g.lineTo(b[0],b[1]+5);g.stroke()}}
-g.fillText('C=C × '+n,10,110)}
-else if(k=='benz'){hex(150,55,34);g.fillText('C₆H₆',128,112)}
-else if(k=='antr'){[0,1,2].forEach(i=>hex(75+i*58,55,34));g.fillText('C₁₄H₁₀',128,112)}
-else g.fillText({fluo:'C₂₀H₁₂O₅ (xanthene)',rhod:'C₂₈H₃₁N₂O₃⁺ (xanthene)',karo:'C₄₀H₅₆ (11 C=C)',air:'H–O–H'}[k]||(k=='mys'?'(struktur disembunyikan)':(M[k].f||M[k].n)),20,60)}
+function drawSt(){
+ const k=$('mol').value;
+ const fMap={fluo:'C₂₀H₁₂O₅',rhod:'C₂₈H₃₁N₂O₃⁺',karo:'C₄₀H₅₆',air:'H₂O',benz:'C₆H₆',antr:'C₁₄H₁₀',poli:'(C₂H₂)ₙ · n='+$('nconj').value};
+ const formula=k==='mys'?'Tersembunyi':(fMap[k]||M[k].f||M[k].n);
+ const absTop=m.abs.length?m.abs.reduce((a,x)=>x[2]>a[2]?x:a)[0]+' nm':'—';
+ const ramTop=m.ram.length?m.ram.reduce((a,x)=>x[1]>a[1]?x:a)[0]+' cm⁻¹':'—';
+ const stStats=$('stStats');
+ if(stStats){
+  stStats.innerHTML=
+   '<div class="specKpi"><span>Rumus Kimia</span><strong>'+formula+'</strong><small>'+m.n+'</small></div>'+
+   '<div class="specKpi"><span>λ Maks Absorpsi</span><strong>'+absTop+'</strong><small>Pita utama π→π*</small></div>'+
+   '<div class="specKpi"><span>Emisi &amp; Φ</span><strong>'+(m.phi>0?m.em[0]+' nm':'Non-emisi')+'</strong><small>Φ = '+(m.phi||0).toFixed(2)+'</small></div>'+
+   '<div class="specKpi"><span>Pita Raman Kuat</span><strong>'+ramTop+'</strong><small>Vibrasi karakteristik</small></div>';
+ }
+ const ctx=fitCv('st');if(!ctx)return;
+ const {g,W,H}=ctx;
+ if(k==='mys'){
+  g.fillStyle='rgba(90,200,250,0.12)';g.beginPath();g.arc(W/2,H/2-10,44,0,6.283);g.fill();
+  g.strokeStyle='rgba(90,200,250,0.5)';g.lineWidth=1.8;g.stroke();
+  g.fillStyle='#7dd3fc';g.font='700 38px -apple-system,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',W/2,H/2-8);
+  g.fillStyle='#94a3b8';g.font='500 12.5px -apple-system,system-ui,sans-serif';g.fillText('Identitas sampel disembunyikan untuk kuis',W/2,H/2+56);
+  return;
+ }
+ const geom=GEO||geo();
+ const xs=geom.at.map(a=>a[0]),ys=geom.at.map(a=>a[1]);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const spanX=Math.max(70,maxX-minX),spanY=Math.max(70,maxY-minY);
+ const sc=Math.min((W-84)/spanX,(H-96)/spanY,1.95);
+ const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+ const tx=x=>W/2+(x-cx)*sc,ty=y=>H/2-10+(y-cy)*sc;
+ // Subtle conjugated π-cloud glow
+ g.save();g.lineCap='round';g.lineWidth=18;g.strokeStyle=m.phi>0?`rgba(${rgb(m.em[0])},0.16)`:'rgba(96,165,250,0.14)';
+ for(const b of geom.bd)if(b[2]){const p=geom.at[b[0]],q=geom.at[b[1]];g.beginPath();g.moveTo(tx(p[0]),ty(p[1]));g.lineTo(tx(q[0]),ty(q[1]));g.stroke()}
+ g.restore();
+ // Bonds
+ g.lineCap='round';
+ for(const b of geom.bd){
+  const p=geom.at[b[0]],q=geom.at[b[1]];
+  const x1=tx(p[0]),y1=ty(p[1]),x2=tx(q[0]),y2=ty(q[1]);
+  g.strokeStyle='#cbd5e1';g.lineWidth=2.6;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  if(b[2]){
+   const dL=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/dL*6.5,ny=(x2-x1)/dL*6.5;
+   g.strokeStyle='#7dd3fc';g.lineWidth=1.8;g.beginPath();g.moveTo(x1+nx,y1+ny);g.lineTo(x2+nx,y2+ny);g.stroke();
+  }
+ }
+ // CPK Atom Spheres
+ const atomCol={O:'#ff6b6b',N:'#60a5fa',S:'#facc15',H:'#e2e8f0',C:'#94a3b8'};
+ for(const a of geom.at){
+  const ax=tx(a[0]),ay=ty(a[1]),r=a[2]==='H'?6:8.5,col=atomCol[a[2]]||'#94a3b8';
+  g.fillStyle=col;g.beginPath();g.arc(ax,ay,r,0,6.283);g.fill();
+  g.strokeStyle='#070a10';g.lineWidth=1.5;g.stroke();
+  if(a[2]!=='C'){
+   g.fillStyle='#f8fafc';g.font='700 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';
+   g.fillText(a[2],ax,ay-r-9);
+  }
+ }
+ // Formula pill at bottom-left
+ const label=m.n+' · '+formula;
+ g.font='600 11.5px ui-monospace,monospace';
+ const tw=g.measureText(label).width+18;
+ g.fillStyle='rgba(12,18,28,0.82)';g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1;
+ g.beginPath();g.roundRect(14,H-34,Math.min(W-28,tw),24,999);g.fill();g.stroke();
+ g.fillStyle='#e2e8f0';g.textAlign='left';g.textBaseline='middle';g.fillText(label,23,H-22);
+}
 function info(){const t=[];if(BB){t.push('<b>Sumber broadband:</b> semua panjang gelombang datang sekaligus. Dengan detektor <b>depan</b> dan skala linear, lembah pada histogram adalah pita absorpsi sampel, dan inilah prinsip spektrofotometer UV-Vis. Detektor 90° menampilkan fluoresensi tanpa puncak laser.');t.push('<b>'+m.n+':</b> '+m.note);$('info').innerHTML=t.map(x=>'<p>'+x+'</p>').join('');return}const T=Math.pow(10,-A)*100;
 t.push(`<b>${m.n}</b>: ${m.note}`);
 t.push(`<b>Absorpsi/transmisi:</b> A = ${A.toFixed(3)} pada ${lam} nm, jadi %T ≈ ${T.toFixed(1)}%. ${A<.02?'Pada λ ini molekul hampir tidak menyerap; coba geser λ ke pita absorpsi (garis biru).':A>2?'A terlalu tinggi, hukum Beer–Lambert tidak linier lagi.':''}`);
@@ -660,50 +847,223 @@ if(!at.length)chain(5)}
 return{at,bd}}
 function wv(g,x1,y1,x2,y2,col){const L=Math.hypot(x2-x1,y2-y1)||1,n=L/3|0,ux=(x2-x1)/L,uy=(y2-y1)/L;g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();for(let i=0;i<=n;i++){const s=i*3,w=Math.sin(s*.45-FR*.5)*4,x=x1+ux*s-uy*w,y=y1+uy*s+ux*w;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
 function eyy(ty,t){const sq={f:[[0,30,225,95],[30,60,95,115],[60,85,115,215],[110,130,215,225]],h:[[0,30,225,95],[30,60,95,115],[60,100,115,225]],r:[[0,30,225,45],[30,60,45,225]],m:[[0,30,225,45],[30,60,45,215],[110,135,215,225]],n:[[0,30,215,45],[30,60,45,225]],p:[[0,30,225,95],[30,60,95,115],[60,85,115,165],[150,175,165,215],[200,220,215,225]]}[ty];let y=225;if(sq)for(const [a,b,y0,y1] of sq){if(t>=a)y=t>=b?y1:y0+(y1-y0)*(t-a)/(b-a)}return y}
-function mview(){const g=$('mv').getContext('2d');g.clearRect(0,0,800,270);FR++;
-if(EV&&FR-EV.t0>(EV.ty=='p'?210:150))EV=null;const t=EV?FR-EV.t0:999,ty=EV?EV.ty:'';
-const ci=EV?`rgb(${rgb(EV.li)})`:'',co=EV?`rgb(${rgb(EV.lo)})`:'';
-let amp=1.2,gl=0;
-if(ty=='f'||ty=='h'||ty=='p'){gl=t<60?1:Math.max(0,1-(t-60)/25);if(t>30&&t<100)amp=ty=='h'?7:3}
-else if(ty=='r'||ty=='m'||ty=='n'){gl=t<50?.3:0;if(ty=='m'&&t>30)amp=1.2+7*Math.max(0,1-(t-30)/110)}
-const Q=GEO.at.map((a,i)=>{let dx,dy;if(ty=='m'&&t>30){const rx=a[0]-190,ry=a[1]-135,rl=Math.hypot(rx,ry)||1,s=amp*Math.sin(FR*.35);dx=rx/rl*s;dy=ry/rl*s}else{dx=Math.sin(FR*.25+i*1.7)*amp*.5;dy=Math.cos(FR*.31+i*1.3)*amp*.5}return[a[0]+dx,a[1]+dy,a[2]]});
-if(gl>0){g.lineCap='round';g.lineWidth=18;g.strokeStyle=ci.replace('rgb','rgba').replace(')',`,${.45*gl})`);for(const b of GEO.bd)if(b[2]){g.beginPath();g.moveTo(Q[b[0]][0],Q[b[0]][1]);g.lineTo(Q[b[1]][0],Q[b[1]][1]);g.stroke()}}
-g.lineWidth=2;g.strokeStyle='#cfe0ff';
-for(const b of GEO.bd){const p=Q[b[0]],q=Q[b[1]];g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();if(b[2]){const L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,nx=-(q[1]-p[1])/L*5,ny=(q[0]-p[0])/L*5;g.lineWidth=1;g.beginPath();g.moveTo(p[0]+nx,p[1]+ny);g.lineTo(q[0]+nx,q[1]+ny);g.stroke();g.lineWidth=2}}
-g.font='12px system-ui';for(const a of Q){g.fillStyle=a[2]=='O'?'#ff6b6b':a[2]=='N'?'#6cb4ff':a[2]=='S'?'#ffd43b':a[2]=='H'?'#e6eaf6':'#9fb0e0';g.beginPath();g.arc(a[0],a[1],a[2]=='H'?4:5,0,6.3);g.fill();if(a[2]!='C'){g.fillStyle='#fff';g.fillText(a[2],a[0]+7,a[1]-6)}}
-if(EV&&t<30)wv(g,10,135,10+t/30*150,135,ci);
-if(EV&&ty!='h'){const so=ty=='f'?60:ty=='p'?150:30;if(t>=so&&t<so+50)wv(g,290,135,290+(t-so)/50*90,135,co)}
-g.strokeStyle='#3a4468';g.lineWidth=1;g.beginPath();g.moveTo(400,10);g.lineTo(400,225);g.stroke();
-g.fillStyle='#9fb0e0';g.fillText('Molekul '+m.n,10,18);g.fillText('Tingkat energi',420,18);
-const lv=(y,c,d)=>{g.strokeStyle=c;g.lineWidth=d?1.5:2;g.setLineDash(d?[5,4]:[]);g.beginPath();g.moveTo(450,y);g.lineTo(745,y);g.stroke();g.setLineDash([])};
-lv(225,'#fff');lv(215,'#667');lv(205,'#667');lv(115,'#fff');lv(105,'#667');lv(95,'#667');lv(45,'#9fb0e0',1);lv(165,'#ff9a62');
-g.fillStyle='#9fb0e0';g.fillText('S₀',425,229);g.fillText('S₁',425,119);g.fillText('T₁',425,169);g.fillText('virtual',410,49);g.fillText('v=0',750,229);g.fillText('v=1',750,219);g.fillText('v=2',750,209);
-if(EV){const A2={f:[[0,30,225,95,ci],[60,85,115,215,co]],h:[[0,30,225,95,ci]],r:[[0,30,225,45,ci],[30,60,45,225,ci]],m:[[0,30,225,45,ci],[30,60,45,215,co]],n:[[0,30,215,45,ci],[30,60,45,225,co]],p:[[0,30,225,95,ci],[60,85,115,165,'#ff9a62'],[150,175,165,215,co]]}[ty];A2.forEach((a,i)=>{if(t>=a[0]&&t<a[1]+15){const f=Math.min(1,(t-a[0])/(a[1]-a[0]));wv(g,i?690:520,a[2],i?690:520,a[2]+(a[3]-a[2])*f,a[4])}})}
-const ey=eyy(ty,t);g.fillStyle='rgba(255,230,90,.3)';g.beginPath();g.arc(600,ey,11,0,6.3);g.fill();g.fillStyle='#ffe55a';g.beginPath();g.arc(600,ey,6,0,6.3);g.fill();
-g.fillStyle='#fff';g.font='13px system-ui';
-const cap={f:`Absorpsi ${EV&&EV.li.toFixed(0)} nm → relaksasi vibrasi → fluoresensi ${EV&&EV.lo.toFixed(0)} nm (Stokes shift)`,h:'Absorpsi → energi diubah menjadi getaran/panas (tanpa emisi)',p:'Absorpsi → persilangan antarsistem (ISC) ke triplet T₁ → fosforesensi lambat (terlarang spin)',n:EV?`Anti-Stokes: molekul sudah di v=1, foton keluar ${EV.lo.toFixed(1)} nm (lebih biru dari sumber)`:'',r:'Rayleigh: elektron ke keadaan virtual, foton keluar berenergi sama',m:EV?`Raman: elektron ke keadaan virtual, molekul tertinggal bergetar ${EV.sh} cm⁻¹, foton keluar ${EV.lo.toFixed(1)} nm`:''}[ty]||'Menunggu foton berinteraksi… (atom bergetar termal)';
-g.fillText(cap,10,256)}
+function mview(){
+ FR++;
+ if(EV&&FR-EV.t0>(EV.ty=='p'?210:150))EV=null;
+ const t=EV?FR-EV.t0:999,ty=EV?EV.ty:'';
+ const tagMap={f:'Fluoresensi',h:'Relaksasi Panas',p:'Fosforesensi T₁',n:'Raman Anti-Stokes',r:'Hamburan Rayleigh',m:'Raman Stokes'};
+ const cap={
+  f:`Absorpsi ${EV&&EV.li.toFixed(0)} nm → relaksasi vibrasi → emisi fluoresensi ${EV&&EV.lo.toFixed(0)} nm (Stokes shift)`,
+  h:'Absorpsi foton → energi diubah menjadi getaran termal / panas tanpa emisi cahaya',
+  p:'Absorpsi → persilangan antarsistem (ISC) ke triplet T₁ → fosforesensi lambat (terlarang spin)',
+  n:EV?`Anti-Stokes: molekul tereksitasi dari v=1, foton keluar ${EV.lo.toFixed(1)} nm (energi lebih tinggi)`:'',
+  r:'Hamburan elastis Rayleigh: elektron naik ke keadaan virtual lalu segera kembali dengan λ sama',
+  m:EV?`Raman Stokes: elektron ke keadaan virtual, molekul tertinggal bergetar ${EV.sh} cm⁻¹, foton keluar ${EV.lo.toFixed(1)} nm`:''
+ }[ty]||'Menunggu interaksi foton berikutnya di dalam kuvet (atom bergetar termal)…';
+ const mvPill=$('mvEventPill'),mvTxt=$('mvEventText');
+ if(mvPill)mvPill.textContent=tagMap[ty]||'Siaga Termal';
+ if(mvTxt)mvTxt.textContent=cap;
+ const ctx=fitCv('mv');if(!ctx)return;
+ const {g,W,H}=ctx;
+ const stacked=W<600;
+ // Define molecule panel & Jablonski panel rects cleanly for desktop or portrait mobile
+ const mRect=stacked?{x:0,y:0,w:W,h:H*0.48}:{x:0,y:0,w:W*0.48,h:H};
+ const jRect=stacked?{x:0,y:H*0.50,w:W,h:H*0.50}:{x:W*0.50,y:0,w:W*0.50,h:H};
+ // Subtle divider line
+ g.strokeStyle='rgba(148,163,184,0.16)';g.lineWidth=1;g.beginPath();
+ if(stacked){g.moveTo(14,H*0.49);g.lineTo(W-14,H*0.49)}else{g.moveTo(W*0.49,14);g.lineTo(W*0.49,H-14)}
+ g.stroke();
+ // Panel titles
+ g.fillStyle='#94a3b8';g.font='600 11.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';
+ g.textAlign='left';g.textBaseline='top';
+ g.fillText('MOLEKUL · '+m.n.toUpperCase(),mRect.x+16,mRect.y+12);
+ g.fillText('DIAGRAM JABLONSKI (TINGKAT ENERGI)',jRect.x+16,jRect.y+12);
+
+ const ci=EV?`rgb(${rgb(EV.li)})`:'',co=EV?`rgb(${rgb(EV.lo)})`:'';
+ let amp=1.2,gl=0;
+ if(ty=='f'||ty=='h'||ty=='p'){gl=t<60?1:Math.max(0,1-(t-60)/25);if(t>30&&t<100)amp=ty=='h'?7:3}
+ else if(ty=='r'||ty=='m'||ty=='n'){gl=t<50?.35:0;if(ty=='m'&&t>30)amp=1.2+7*Math.max(0,1-(t-30)/110)}
+
+ // Scale GEO (380x270 ref) cleanly into mRect
+ const mSc=Math.min((mRect.w-44)/340,(mRect.h-44)/210);
+ const mx=x=>mRect.x+mRect.w*0.5+(x-190)*mSc;
+ const my=y=>mRect.y+mRect.h*0.54+(y-135)*mSc;
+ const Q=GEO.at.map((a,i)=>{
+  let dx,dy;
+  if(ty=='m'&&t>30){const rx=a[0]-190,ry=a[1]-135,rl=Math.hypot(rx,ry)||1,s=amp*Math.sin(FR*.35);dx=rx/rl*s;dy=ry/rl*s}
+  else{dx=Math.sin(FR*.25+i*1.7)*amp*.5;dy=Math.cos(FR*.31+i*1.3)*amp*.5}
+  return [mx(a[0]+dx),my(a[1]+dy),a[2]];
+ });
+ if(gl>0){
+  g.save();g.lineCap='round';g.lineWidth=22*mSc;g.strokeStyle=ci.replace('rgb','rgba').replace(')',`,${0.45*gl})`);
+  for(const b of GEO.bd)if(b[2]){g.beginPath();g.moveTo(Q[b[0]][0],Q[b[0]][1]);g.lineTo(Q[b[1]][0],Q[b[1]][1]);g.stroke()}
+  g.restore();
+ }
+ g.lineCap='round';
+ for(const b of GEO.bd){
+  const p=Q[b[0]],q=Q[b[1]];
+  g.strokeStyle='#cbd5e1';g.lineWidth=2.3;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();
+  if(b[2]){
+   const dL=Math.hypot(q[0]-p[0],q[1]-p[1])||1,nx=-(q[1]-p[1])/dL*5.5,ny=(q[0]-p[0])/dL*5.5;
+   g.strokeStyle='#7dd3fc';g.lineWidth=1.5;g.beginPath();g.moveTo(p[0]+nx,p[1]+ny);g.lineTo(q[0]+nx,q[1]+ny);g.stroke();
+  }
+ }
+ for(const a of Q){
+  const r=(a[2]=='H'?4.5:6.2)*Math.max(0.85,Math.min(1.25,mSc));
+  g.fillStyle=a[2]=='O'?'#ff6b6b':a[2]=='N'?'#60a5fa':a[2]=='S'?'#facc15':a[2]=='H'?'#e2e8f0':'#94a3b8';
+  g.beginPath();g.arc(a[0],a[1],r,0,6.283);g.fill();
+  if(a[2]!='C'){g.fillStyle='#f8fafc';g.font='700 10.5px ui-monospace,monospace';g.textAlign='left';g.textBaseline='bottom';g.fillText(a[2],a[0]+r+3,a[1]-2)}
+ }
+ // Incoming & outgoing photon waves
+ if(EV&&t<30)wv(g,mRect.x+14,mRect.y+mRect.h*0.54,mRect.x+14+t/30*(mRect.w*0.36),mRect.y+mRect.h*0.54,ci);
+ if(EV&&ty!='h'){const so=ty=='f'?60:ty=='p'?150:30;if(t>=so&&t<so+50)wv(g,mRect.x+mRect.w*0.66,mRect.y+mRect.h*0.54,mRect.x+mRect.w*0.66+(t-so)/50*(mRect.w*0.30),mRect.y+mRect.h*0.54,co)}
+
+ // Jablonski Energy Levels mapped smoothly into jRect
+ const jx0=jRect.x+58,jx1=jRect.x+jRect.w-42;
+ const jy=v=>jRect.y+36+(v-35)/205*(jRect.h-54);
+ const lv=(v,col,dash)=>{
+  g.save();g.strokeStyle=col;g.lineWidth=dash?1.5:2.2;if(dash)g.setLineDash([5,4]);
+  g.beginPath();g.moveTo(jx0,jy(v));g.lineTo(jx1,jy(v));g.stroke();g.restore();
+ };
+ lv(225,'#f8fafc');lv(215,'rgba(148,163,184,0.38)');lv(205,'rgba(148,163,184,0.38)');
+ lv(115,'#f8fafc');lv(105,'rgba(148,163,184,0.38)');lv(95,'rgba(148,163,184,0.38)');
+ lv(45,'#94a3b8',1);lv(165,'#ff9f0a');
+ g.fillStyle='#cbd5e1';g.font='600 11px ui-monospace,monospace';g.textAlign='right';g.textBaseline='middle';
+ g.fillText('S₀',jx0-8,jy(225));g.fillText('S₁',jx0-8,jy(115));g.fillStyle='#ff9f0a';g.fillText('T₁',jx0-8,jy(165));
+ g.fillStyle='#94a3b8';g.fillText('virt.',jx0-8,jy(45));
+ g.textAlign='left';g.font='10.5px ui-monospace,monospace';
+ g.fillText('v=0',jx1+6,jy(225));g.fillText('v=1',jx1+6,jy(215));g.fillText('v=2',jx1+6,jy(205));
+ if(EV){
+  const A2={f:[[0,30,225,95,ci],[60,85,115,215,co]],h:[[0,30,225,95,ci]],r:[[0,30,225,45,ci],[30,60,45,225,ci]],m:[[0,30,225,45,ci],[30,60,45,215,co]],n:[[0,30,215,45,ci],[30,60,45,225,co]],p:[[0,30,225,95,ci],[60,85,115,165,'#ff9f0a'],[150,175,165,215,co]]}[ty];
+  const xIn=jx0+(jx1-jx0)*0.28,xOut=jx0+(jx1-jx0)*0.72;
+  A2.forEach((a,i)=>{if(t>=a[0]&&t<a[1]+15){const f=Math.min(1,(t-a[0])/(a[1]-a[0]));const px=i?xOut:xIn;wv(g,px,jy(a[2]),px,jy(a[2]+(a[3]-a[2])*f),a[4])}});
+ }
+ const ey=jy(eyy(ty,t)),ex=(jx0+jx1)*0.5;
+ g.fillStyle='rgba(255,229,90,0.28)';g.beginPath();g.arc(ex,ey,13,0,6.283);g.fill();
+ g.fillStyle='#ffe55a';g.beginPath();g.arc(ex,ey,6.5,0,6.283);g.fill();
+}
 function sig(l){const d=+$('size').value,x4=Math.pow(Math.PI*d/l,4);return 150*(50/d)*x4/(1+x4)}
 function asr(l,s){const a=1e7/l;return Math.pow((a+s)/Math.max(1,a-s),4)*Math.exp(-1.4388*s/T0)}
 function gg(l){const x=Math.PI*+$('size').value/l;return .9*x*x/(1+x*x)}
 function pw(th){const g=gg(BB?550:lam),c=Math.cos(th);if(g>.15)return(1-g*g)/Math.pow(1+g*g-2*g*c,1.5);const p=$('pol').value;return p=='v'?c*c:p=='h'?1:(1+c*c)/2}
 function sdir(p,l){const g=gg(l);let th;if(g>.15){const r=Math.random(),u=(1-g*g)/(1-g+2*g*r),cs=(1+g*g-u*u)/(2*g);th=Math.acos(Math.max(-1,Math.min(1,cs)))*(Math.random()<.5?-1:1)}else{const pl=$('pol').value;do{th=(Math.random()*2-1)*Math.PI;var w=pl=='v'?Math.cos(th)**2:pl=='h'?1:(1+Math.cos(th)**2)/2}while(Math.random()>w)}p.vx=4*Math.cos(th);p.vy=4*Math.sin(th)}
-function plot3(){const g=$('p3').getContext('2d');g.clearRect(0,0,800,200);g.font='11px system-ui';
-const bx=(x,t)=>{g.strokeStyle='#3a4468';g.lineWidth=1;g.strokeRect(x,24,230,140);g.fillStyle='#9fb0e0';g.fillText(t,x,16)};
-bx(20,'Stern–Volmer: F₀/F vs [Q] (mM)');bx(290,'Inner filter: F vs A eksitasi');bx(550,'Pola hamburan');
-g.strokeStyle='#6d86ff';g.lineWidth=2;g.beginPath();g.moveTo(20,164-140/16);g.lineTo(250,24);g.stroke();
-const sv=1+KSV*Qm;g.fillStyle='#ffa94d';g.beginPath();g.arc(20+Qm/100*230,164-sv/16*140,5,0,6.3);g.fill();g.fillStyle='#9fb0e0';g.fillText('F₀/F = '+sv.toFixed(2),30,40);
-g.strokeStyle='#6d86ff';g.beginPath();for(let i=0;i<=60;i++){const a=i/20,v=a*Math.pow(10,-a/2),x=290+a/3*230,y=164-v/.35*140;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
-g.strokeStyle='#9fb0e0';g.lineWidth=1;g.setLineDash([4,3]);g.beginPath();g.moveTo(290,164);g.lineTo(290+.35/3*230,24);g.stroke();g.setLineDash([]);
-const a=Math.min(3,A),v=a*Math.pow(10,-a/2);g.fillStyle='#ffa94d';g.beginPath();g.arc(290+a/3*230,164-v/.35*140,5,0,6.3);g.fill();g.fillStyle='#9fb0e0';g.fillText('A = '+A.toFixed(2)+(A>.1?' (tidak linier)':' (linier)'),300,40);g.fillText('putus: ideal; biru: nyata',300,178);
-let mx=0;const pts=[];for(let i=0;i<=120;i++){const th=i/120*2*Math.PI,v=pw(th);pts.push([th,v]);mx=Math.max(mx,v)}
-g.beginPath();pts.forEach(([th,v],i)=>{const r=v/mx*62,x=665+r*Math.cos(th),y=94+r*Math.sin(th);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fillStyle='rgba(109,134,255,.35)';g.fill();g.strokeStyle='#6d86ff';g.lineWidth=2;g.stroke();
-g.fillStyle='#9fb0e0';g.fillText('berkas →',555,98);g.fillText('x = '+(Math.PI*+$('size').value/(BB?550:lam)).toFixed(2)+(gg(BB?550:lam)>.15?' (Mie)':' (Rayleigh)'),600,178)}
-function plot4(){const g=$('p4').getContext('2d');g.clearRect(0,0,800,190);const t0=m.tf||5,n=40,bw=6*t0/n,h=new Array(n).fill(0);for(const t of TF){const i=Math.floor(t/bw);if(i<n)h[i]++}
-let mx=1;h.forEach(v=>mx=Math.max(mx,v));g.strokeStyle='#3a4468';g.lineWidth=1;g.strokeRect(30,10,740,150);const Y=v=>160-Math.log10(1+v)/Math.log10(1+mx)*145;
-g.fillStyle='#4fd6a0';h.forEach((v,i)=>g.fillRect(30+i*740/n+1,Y(v),740/n-2,160-Y(v)));
-const tau=t0/(1+KSV*Qm);g.strokeStyle='#ffa94d';g.lineWidth=2;g.setLineDash([4,3]);g.beginPath();for(let i=0;i<=n;i++){const v=(h[0]||1)*Math.exp(-i*bw/tau);i?g.lineTo(30+i*740/n,Y(v)):g.moveTo(30,Y(v))}g.stroke();g.setLineDash([]);
-g.fillStyle='#9fb0e0';g.font='11px system-ui';g.fillText(m.phi>0?'t = 0–'+(6*t0).toFixed(0)+' ns | garis oranye: eksponensial dengan τ = '+tau.toFixed(2)+' ns':'Sampel ini tidak berfluoresensi.',34,178)}
+function plot3(){
+ const sv=1+KSV*Qm,lRef=BB?550:lam,xSize=Math.PI*+$('size').value/lRef,isMie=gg(lRef)>0.15;
+ const p3s=$('p3Stats');
+ if(p3s){
+  const polName={u:'Tak terpolarisasi',v:'Vertikal',h:'Horizontal'}[$('pol').value];
+  p3s.innerHTML=
+   '<div class="specKpi"><span>Stern–Volmer</span><strong>F₀/F = '+sv.toFixed(2)+'</strong><small>Quencher [Q] = '+Qm+' mM</small></div>'+
+   '<div class="specKpi"><span>Inner Filter</span><strong>A = '+A.toFixed(2)+'</strong><small>'+(A>0.1?'Zona tidak linier (redaman)':'Zona linier (ideal)')+'</small></div>'+
+   '<div class="specKpi"><span>Rezim Hamburan</span><strong>'+(isMie?'Mie':'Rayleigh')+'</strong><small>x = '+xSize.toFixed(2)+' · '+polName+'</small></div>';
+ }
+ const ctx=fitCv('p3');if(!ctx)return;
+ const {g,W,H}=ctx,stacked=W<680,gap=14,pad=14;
+ const rects=stacked
+  ?[0,1,2].map(i=>({x:pad,y:pad+i*((H-pad*2-gap*2)/3+gap),w:W-pad*2,h:(H-pad*2-gap*2)/3}))
+  :[0,1,2].map(i=>({x:pad+i*((W-pad*2-gap*2)/3+gap),y:pad,w:(W-pad*2-gap*2)/3,h:H-pad*2}));
+ const frame=(r,title,sub)=>{
+  g.fillStyle='rgba(255,255,255,0.025)';g.strokeStyle='rgba(255,255,255,0.1)';g.lineWidth=1;
+  g.beginPath();g.roundRect(r.x,r.y,r.w,r.h,12);g.fill();g.stroke();
+  g.fillStyle='#e2e8f0';g.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';
+  g.textAlign='left';g.textBaseline='top';g.fillText(title,r.x+13,r.y+11);
+  g.fillStyle='#94a3b8';g.font='10.5px ui-monospace,monospace';g.textAlign='right';g.fillText(sub,r.x+r.w-13,r.y+12);
+  return {gx:r.x+34,gy:r.y+34,gw:r.w-48,gh:r.h-58};
+ };
+ // 1. Stern-Volmer
+ {
+  const p=frame(rects[0],'Stern–Volmer','F₀/F = '+sv.toFixed(2));
+  g.strokeStyle='rgba(148,163,184,0.16)';g.lineWidth=1;
+  for(let i=0;i<=3;i++){const yy=p.gy+p.gh*i/3;g.beginPath();g.moveTo(p.gx,yy);g.lineTo(p.gx+p.gw,yy);g.stroke()}
+  const y0=p.gy+p.gh*(1-1/16),y1=p.gy;
+  g.strokeStyle='#60a5fa';g.lineWidth=2.3;g.beginPath();g.moveTo(p.gx,y0);g.lineTo(p.gx+p.gw,y1);g.stroke();
+  const px=p.gx+Qm/100*p.gw,py=p.gy+p.gh*(1-Math.min(16,sv)/16);
+  g.fillStyle='rgba(255,159,10,0.28)';g.beginPath();g.arc(px,py,9,0,6.283);g.fill();
+  g.fillStyle='#ff9f0a';g.beginPath();g.arc(px,py,4.5,0,6.283);g.fill();
+  g.fillStyle='#94a3b8';g.font='10px ui-monospace,monospace';g.textAlign='center';g.textBaseline='top';
+  g.fillText('0',p.gx,p.gy+p.gh+6);g.fillText('[Q] mM',p.gx+p.gw/2,p.gy+p.gh+6);g.fillText('100',p.gx+p.gw,p.gy+p.gh+6);
+  g.textAlign='right';g.textBaseline='middle';g.fillText('16',p.gx-6,p.gy);g.fillText('1',p.gx-6,p.gy+p.gh);
+ }
+ // 2. Inner Filter
+ {
+  const p=frame(rects[1],'Inner Filter','A = '+A.toFixed(2));
+  g.strokeStyle='rgba(148,163,184,0.16)';g.lineWidth=1;
+  for(let i=0;i<=3;i++){const yy=p.gy+p.gh*i/3;g.beginPath();g.moveTo(p.gx,yy);g.lineTo(p.gx+p.gw,yy);g.stroke()}
+  g.save();g.strokeStyle='rgba(148,163,184,0.55)';g.setLineDash([4,3]);g.beginPath();
+  g.moveTo(p.gx,p.gy+p.gh);g.lineTo(p.gx+0.35/3*p.gw,p.gy);g.stroke();g.restore();
+  g.strokeStyle='#60a5fa';g.lineWidth=2.3;g.beginPath();
+  for(let i=0;i<=60;i++){const aa=i/20,v=aa*Math.pow(10,-aa/2),x=p.gx+aa/3*p.gw,y=p.gy+p.gh*(1-v/0.35);i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.stroke();
+  const aa=Math.min(3,A),v=aa*Math.pow(10,-aa/2),px=p.gx+aa/3*p.gw,py=p.gy+p.gh*(1-v/0.35);
+  g.fillStyle='rgba(255,159,10,0.28)';g.beginPath();g.arc(px,py,9,0,6.283);g.fill();
+  g.fillStyle='#ff9f0a';g.beginPath();g.arc(px,py,4.5,0,6.283);g.fill();
+  g.fillStyle='#94a3b8';g.font='10px ui-monospace,monospace';g.textAlign='center';g.textBaseline='top';
+  g.fillText('0',p.gx,p.gy+p.gh+6);g.fillText('Absorbansi A (putus = ideal)',p.gx+p.gw/2,p.gy+p.gh+6);g.fillText('3',p.gx+p.gw,p.gy+p.gh+6);
+ }
+ // 3. Polar Scattering Pattern
+ {
+  const p=frame(rects[2],'Pola Hamburan',isMie?'Mie · x='+xSize.toFixed(1):'Rayleigh · x='+xSize.toFixed(2));
+  const cx=p.gx+p.gw*0.5,cy=p.gy+p.gh*0.5,rad=Math.min(p.gw,p.gh)*0.45;
+  g.strokeStyle='rgba(148,163,184,0.14)';g.lineWidth=1;
+  [0.5,1].forEach(f=>{g.beginPath();g.arc(cx,cy,rad*f,0,6.283);g.stroke()});
+  g.beginPath();g.moveTo(cx-rad-8,cy);g.lineTo(cx+rad+8,cy);g.moveTo(cx,cy-rad-4);g.lineTo(cx,cy+rad+4);g.stroke();
+  let mx=0;const pts=[];for(let i=0;i<=120;i++){const th=i/120*2*Math.PI,v=pw(th);pts.push([th,v]);if(v>mx)mx=v}
+  g.beginPath();pts.forEach(([th,v],i)=>{const rr=v/mx*rad,x=cx+rr*Math.cos(th),y=cy+rr*Math.sin(th);i?g.lineTo(x,y):g.moveTo(x,y)});
+  g.closePath();g.fillStyle='rgba(90,200,250,0.26)';g.fill();g.strokeStyle='#5ac8fa';g.lineWidth=2.2;g.stroke();
+  g.fillStyle='#94a3b8';g.font='10px ui-monospace,monospace';g.textAlign='left';g.textBaseline='middle';g.fillText('berkas →',p.gx-14,cy);
+  g.textAlign='center';g.fillText('90°',cx,p.gy-2);
+ }
+}
+function plot4(){
+ const t0=m.tf||5,tau=t0/(1+KSV*Qm),n=40,bw=6*t0/n,h=new Array(n).fill(0);
+ for(const t of TF){const i=Math.floor(t/bw);if(i<n)h[i]++}
+ const p4s=$('p4Stats');
+ if(p4s){
+  const tauMeas=S.nf>5?(S.tf/S.nf).toFixed(2)+' ns':'—';
+  p4s.innerHTML=
+   '<div class="specKpi"><span>τ Alami (τ₀)</span><strong>'+(m.phi>0?t0.toFixed(1)+' ns':'—')+'</strong><small>Tanpa quencher</small></div>'+
+   '<div class="specKpi"><span>τ Efektif</span><strong>'+(m.phi>0?tau.toFixed(2)+' ns':'—')+'</strong><small>[Q] = '+Qm+' mM</small></div>'+
+   '<div class="specKpi"><span>τ Terukur</span><strong>'+tauMeas+'</strong><small>Rata-rata simulasi</small></div>'+
+   '<div class="specKpi"><span>Foton Emisi</span><strong>'+TF.length+'</strong><small>Sampel time-resolved</small></div>';
+ }
+ const ctx=fitCv('p4');if(!ctx)return;
+ const {g,W,H}=ctx,padL=48,padR=18,padT=32,padB=38,pw=W-padL-padR,ph=H-padT-padB,yBot=padT+ph;
+ if(m.phi<=0){
+  g.fillStyle='#94a3b8';g.font='500 13.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillText('Sampel ini tidak berfluoresensi (Φ = 0). Pilih sampel fluoresen seperti Fluorescein atau Kuinin.',W/2,H/2);
+  return;
+ }
+ let mx=1;h.forEach(v=>{if(v>mx)mx=v});
+ const logTop=Math.log10(1+mx),Y=v=>yBot-Math.log10(1+v)/logTop*ph;
+ g.font='11px ui-monospace,monospace';
+ [0,0.33,0.66,1].forEach((f,idx)=>{
+  const py=yBot-f*ph,val=Math.round(Math.pow(10,f*logTop)-1);
+  g.strokeStyle=idx===0?'rgba(148,163,184,0.28)':'rgba(148,163,184,0.11)';g.lineWidth=1;
+  g.beginPath();g.moveTo(padL,py);g.lineTo(W-padR,py);g.stroke();
+  g.fillStyle='#94a3b8';g.textAlign='right';g.textBaseline='middle';g.fillText(String(val),padL-8,py);
+ });
+ for(let i=0;i<=6;i++){
+  const px=padL+i/6*pw;
+  g.strokeStyle='rgba(148,163,184,0.1)';g.beginPath();g.moveTo(px,padT);g.lineTo(px,yBot);g.stroke();
+  g.fillStyle='#94a3b8';g.textAlign='center';g.textBaseline='top';g.fillText((i*t0).toFixed(0)+' ns',px,yBot+8);
+ }
+ g.fillStyle='#cbd5e1';g.font='600 11.5px -apple-system,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';
+ g.fillText('Peluruhan Fluoresensi (sumbu y log) · τ = '+tau.toFixed(2)+' ns',padL,8);
+ const bGrad=g.createLinearGradient(0,padT,0,yBot);bGrad.addColorStop(0,'#34d399');bGrad.addColorStop(1,'rgba(16,185,129,0.25)');
+ g.fillStyle=bGrad;
+ h.forEach((v,i)=>{if(!v)return;const bx=padL+i*pw/n+1,bw=Math.max(2,pw/n-2),yy=Y(v);g.fillRect(bx,yy,bw,yBot-yy)});
+ // Exponential fit curve
+ g.save();g.strokeStyle='#ff9f0a';g.lineWidth=2.2;g.setLineDash([5,4]);g.beginPath();
+ for(let i=0;i<=n;i++){const v=(h[0]||1)*Math.exp(-i*bw/tau);i?g.lineTo(padL+i*pw/n,Y(v)):g.moveTo(padL,Y(v))}
+ g.stroke();g.restore();
+ // Vertical lifetime τ marker
+ const tx=padL+(tau/(6*t0))*pw;
+ g.save();g.strokeStyle='rgba(90,200,250,0.75)';g.lineWidth=1.4;g.setLineDash([3,3]);
+ g.beginPath();g.moveTo(tx,padT);g.lineTo(tx,yBot);g.stroke();
+ g.fillStyle='#7dd3fc';g.font='600 10.5px ui-monospace,monospace';g.textAlign='left';g.textBaseline='top';
+ g.fillText('τ = '+tau.toFixed(2)+' ns',tx+6,padT+6);g.restore();
+}
 function chg(){prm();rst();EV=null;GEO=geo();plot1();plot3();drawSt();info()}
 $('mol').onchange=()=>{const k=$('mol').value;SECRET=null;if(k=='mys'){const ks=Object.keys(M).filter(x=>!['mys','air','poli'].includes(x));SECRET=ks[Math.random()*ks.length|0];M.mys=Object.assign({},M[SECRET],{n:'Sampel tak dikenal',f:'?',note:'Tebak identitasnya dari spektrum absorpsi, emisi, dan pita Raman, lalu pilih jawaban dan tekan Tebak.'});$('gres').textContent=''}
 const mm=M[k],D={antr:356,benz:255,karo:488,poli:300};$('conc').value=mm.c;$('lam').value=(k!='mys'&&mm.lam)||D[k]||532;chg()};
@@ -786,7 +1146,10 @@ const graphList=[
 ];
 const plotArea=$('plots'), frame=document.createElement('div'), graphNav=document.createElement('div');
 frame.className='analysisGrid';plotArea.before(frame);graphNav.className='analysisNav';graphNav.setAttribute('role','group');graphNav.setAttribute('aria-label','Pilihan analisis');frame.append(graphNav,plotArea);
-function openGraph(id){for(const [key] of graphList){$(key).closest('article').hidden=key!==id;document.getElementById('show-'+key).setAttribute('aria-pressed',String(key===id))}}
+function openGraph(id){
+ for(const [key] of graphList){$(key).closest('article').hidden=key!==id;document.getElementById('show-'+key).setAttribute('aria-pressed',String(key===id))}
+ requestAnimationFrame(()=>{if(id==='p1')plot1();else if(id==='p2')plot2();else if(id==='p3')plot3();else if(id==='p4')plot4();else if(id==='st')drawSt();else if(id==='mv')mview()});
+}
 for(const [key,label] of graphList){
  const b=document.createElement('button');b.id='show-'+key;b.textContent=label;b.onclick=()=>openGraph(key);graphNav.append(b);
 }
@@ -814,7 +1177,7 @@ const quant=document.createElement('section');quant.id='quant';quant.hidden=true
 quant.innerHTML=`<div class="qbar"><label>Dataset<select id="dataset"><option value="abs">Absorbansi · model</option><option value="trans">Transmisi · model</option><option value="emit">Fluoresensi · model relatif</option><option value="ram">Raman · hitungan foton</option><option value="decay">Peluruhan · foton</option><option value="beer">Kalibrasi Beer–Lambert · notebook</option><option value="sv">Stern–Volmer · model</option></select></label><label>Sumbu spektral<select id="coordinate"><option value="nm">Panjang gelombang / nm</option><option value="wn">Bilangan gelombang / cm⁻¹</option><option value="shift">Pergeseran Raman / cm⁻¹</option></select></label><button id="refreshQ">Perbarui data</button><button id="resetQ">Reset tampilan</button></div><div class="qbar"><button id="peaksQ">Deteksi puncak</button><label>Ambang relatif<input id="thresholdQ" type="number" min="1" max="99" value="15"> %</label><button id="fitQ">Fit dataset</button><button id="svgQ">SVG</button><button id="pngQ">PNG</button><button id="dataQ">CSV data</button></div><p id="datasetNote"></p><div class="svgWrap"><svg id="scientific" viewBox="0 0 1000 430" tabindex="0" role="img" aria-label="Grafik ilmiah. Roda untuk zoom, seret untuk pan. Klik untuk penanda A dan B."></svg></div><output id="qCursor" aria-live="polite">Klik dua titik untuk mengukur A dan B. Roda untuk zoom, seret untuk pan.</output><p id="fitResult"></p><div id="peakTable"></div><details><summary>Model dan batas interpretasi</summary><p>Spektrum absorpsi memakai pita Gaussian. Fluoresensi memakai bentuk Gaussian dan faktor inner filter sederhana. Hamburan partikel memakai pendekatan pengajaran, bukan solusi Mie penuh. Raman diperkuat untuk visualisasi. Foton dihitung melalui simulasi Monte Carlo. Lebar bin asli detektor 1 nm membatasi pembacaan Raman. Fit Gaussian memakai estimasi momen spektral dengan baseline nol.</p></details>`;
 document.querySelector('main').append(quant);
 const nav=document.querySelector('header nav');nav.innerHTML='<button data-work="bench">Eksperimen</button><button data-work="analysis">Spektrum</button><button data-work="quant">Analisis</button><button data-work="book">Jurnal</button>';
-function workspace(id){for(const key of ['bench','analysis','quant','book'])$(key).hidden=key!==id;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.work===id)));if(id==='quant')refreshQuant()}
+function workspace(id){for(const key of ['bench','analysis','quant','book'])$(key).hidden=key!==id;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.work===id)));if(id==='quant')refreshQuant();if(id==='analysis')requestAnimationFrame(()=>{plot1();plot2();plot3();plot4();drawSt();mview()})}
 nav.querySelectorAll('button').forEach(b=>b.onclick=()=>workspace(b.dataset.work));workspace('bench');
 document.querySelector('.brand').textContent='LAB SPEKTROSKOPI';
 document.querySelector('.intro').style.display='none';
@@ -1155,6 +1518,27 @@ structureLabel();$('mol').addEventListener('change',structureLabel);$('case').ad
   'show-st':'M6 7l6-3 6 3v8l-6 4-6-4zM9 8l3-1m3 2v4m-6 1 3 2'
  };
  Object.entries(specIcons).forEach(([id,d])=>{const b=$(id);if(b)b.insertAdjacentHTML('afterbegin',uiSvg(d,'navIcon'))});
+
+ // 4b. Inject informative Legend & KPI Telemetry Strips right under each hero Spectrum graphic
+ const addAfter=(el,html)=>{if(el)el.insertAdjacentHTML('afterend',html)};
+ addAfter($('p1'),'<div class="specLegend"><span class="specLegItem"><i class="specLegDot" style="background:#60a5fa"></i>Absorpsi</span><span class="specLegItem"><i class="specLegDot" style="background:#34d399"></i>Emisi Fluoresensi</span><span class="specLegItem"><i class="specLegDot isDashed" style="color:#ff9f0a"></i>Eksitasi (Inner Filter)</span></div><div id="p1Stats" class="specKpiGrid"></div>');
+ addAfter($('p2').closest('.reader').querySelector('.measure'),'<div id="p2Stats" class="specKpiGrid"></div>');
+ addAfter($('mv'),'<div class="mvEventBanner"><span class="mvEventPill" id="mvEventPill">Siaga Termal</span><span class="mvEventText" id="mvEventText">Menunggu interaksi foton berikutnya di dalam kuvet…</span></div>');
+ addAfter($('p3'),'<div id="p3Stats" class="specKpiGrid"></div>');
+ addAfter($('p4'),'<div class="specLegend"><span class="specLegItem"><i class="specLegDot" style="background:#34d399"></i>Histogram Foton (Monte Carlo)</span><span class="specLegItem"><i class="specLegDot isDashed" style="color:#ff9f0a"></i>Kurva Eksponensial Teori</span><span class="specLegItem"><i class="specLegDot isDashed" style="color:#7dd3fc"></i>Waktu Hidup τ</span></div><div id="p4Stats" class="specKpiGrid"></div>');
+ addAfter($('st').closest('.two'),'<div id="stStats" class="specKpiGrid" style="margin-top:0;margin-bottom:14px"></div>');
+ // Keep #stStats right after #st showcase visually (before #info on mobile, right above #info)
+ const stTwo=$('st').closest('.two'),stStatsEl=$('stStats');
+ if(stTwo&&stStatsEl)stTwo.before(stStatsEl);
+ // Actually put #st showcase FIRST, then #stStats, then #info for pure Graphics-First!
+ if(stTwo&&stStatsEl){
+  const stCanvas=$('st'),infoBox=$('info');
+  stTwo.after(stStatsEl);
+  // Ensure canvas is always first inside .two and stats appear cleanly right below canvas
+  if(stCanvas&&infoBox){stCanvas.after(stStatsEl);stStatsEl.after(infoBox);stTwo.style.gridTemplateColumns='1fr'}
+ }
+ window.addEventListener('resize',()=>{if(!$('analysis').hidden){plot1();plot2();plot3();plot4();drawSt();mview()}});
+ plot1();plot2();plot3();plot4();drawSt();
 
  // 5. Add clean icons to primary action buttons
  const addIcon=(id,d)=>{const b=$(id);if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',uiSvg(d))};
