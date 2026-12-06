@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Logo Lab Spektroskopi</title>
+  <desc id="desc">Jalur cahaya melewati kuvet dan menghasilkan emisi spektral.</desc>
+  <defs>
+    <linearGradient id="tile" x1="8" y1="5" x2="56" y2="59" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B2430"/>
+      <stop offset="1" stop-color="#080B11"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="28" y1="31" x2="38" y2="49" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5AC8FA" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#0A84FF" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="7" y1="0" x2="55" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#64D2FF"/>
+      <stop offset=".58" stop-color="#5AC8FA"/>
+      <stop offset="1" stop-color="#BF5AF2"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#tile)" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <path d="M9 31.5H27" fill="none" stroke="#64D2FF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M37 31.5H54" fill="none" stroke="url(#beam)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M34.5 28.5 48 16" fill="none" stroke="#BF5AF2" stroke-width="3" stroke-linecap="round"/>
+  <path d="M27 16.5h10l2 31H25l2-31Z" fill="#0A1018" stroke="#F5FAFF" stroke-width="2.25" stroke-linejoin="round"/>
+  <path d="M26 30h12l1.1 17H24.9L26 30Z" fill="url(#liquid)"/>
+  <path d="M26.2 30h11.6" fill="none" stroke="#9BE8FF" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="32" cy="31.5" r="3.25" fill="#F5FAFF"/>
+</svg>
