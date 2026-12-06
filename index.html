@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulator spektroskopi optik</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#16213a;--mute:#56607a;--line:#d8deea;--acc:#2a4bd7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1426;--panel:#171e36;--ink:#e6eaf6;--mute:#9aa5c4;--line:#2b3556;--acc:#8ea2ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1426;--panel:#171e36;--ink:#e6eaf6;--mute:#9aa5c4;--line:#2b3556;--acc:#8ea2ff;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:8px 0 4px}p{margin:.4em 0}.mu{color:var(--mute)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}label b{color:var(--ink)}
+select,input[type=range]{width:100%;accent-color:var(--acc)}select{padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rd{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink)}.rd label{flex-direction:row;gap:4px;align-items:center;color:var(--ink)}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#0b1020;margin:8px 0}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 13px;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button{color:#0f1426}}
+.st{display:flex;gap:8px 18px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.st span b{font-size:17px}
+.two{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:14px;align-items:start}@media(max-width:640px){.two{grid-template-columns:1fr}}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+h2{font-size:17px;margin:16px 0 2px}
+*{box-sizing:border-box}:root,:root:not([data-theme]){--bg:#f5f5f2;--ink:#192725;--panel:white;--mute:#52615e;--line:#dce2de;--acc:#166854;color-scheme:light}body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:14px max(5vw,calc((100vw - 1312px)/2));background:#fafbf8;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:21px;letter-spacing:-.7px}.brand i{width:29px;height:30px;border-radius:8px;background:repeating-linear-gradient(115deg,#204c41 0 3px,#cff0ba 4px 6px)}.brand span{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0}nav{background:#e9ece7;padding:3px;border-radius:12px;display:flex}button,select,input{font:inherit}button,:root:not([data-theme]) button{color:white;background:#205e50;border-radius:9px;font-size:13px;padding:9px 14px}nav button,:root:not([data-theme]) nav button{color:#455651;background:transparent}nav button[aria-pressed=true],:root:not([data-theme]) nav button[aria-pressed=true]{background:white;color:#133e34;box-shadow:0 1px 4px #1d382720}button:disabled{opacity:.5}main{max-width:1360px;padding:22px 4vw 60px;margin:auto}.intro{margin:8px 0 24px}.intro h1{font-size:clamp(34px,4vw,58px);line-height:1.1;font-weight:620;letter-spacing:-.062em}.intro p,p{color:var(--mute)}.layout{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(240px,1fr);gap:18px;align-items:start}article,aside{padding:22px;background:white;border:1px solid var(--line);border-radius:19px;min-width:0}h2{font-size:20px;letter-spacing:-.6px;margin:0 0 14px}.cap,.toolbar,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.cap h2{margin:0}.cap span{font-size:12px;color:#25634f}.instrument{padding:18px}.instrument canvas{margin:16px 0;border-radius:12px}.toolbar{justify-content:flex-end}.toolbar>.rd{align-items:center}.st{margin-top:16px;border:none;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px}.st span{font-size:11px;color:#536562}.st b{display:block;color:#1b3630;font-variant-numeric:tabular-nums}label{display:block;margin:8px 0;font-weight:550}select,input:not([type]){display:block;width:100%;margin-top:5px;background:#f7f8f5;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink)}input[type=range]{display:block;margin:7px 0 12px}.rd label{display:flex}details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}summary{cursor:pointer;font-weight:600;color:#245949}#guided,#plots article{margin-top:16px}.ctl,.info{border:0;padding:0}.ctl{align-items:end}.info{background:#f1f5ef;padding:12px;border-radius:10px}.actions{justify-content:start;margin:12px 0}.entry{padding:12px 0;border-top:1px solid var(--line)}.entry b{display:block}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #328f82;outline-offset:2px}@media(max-width:800px){.layout{grid-template-columns:1fr}main{padding:16px 12px 45px}.brand span{display:none}header{padding:10px 12px}nav button{padding:8px!important}article,aside{padding:15px}.intro{margin-bottom:16px}}
+:root,:root:not([data-theme]){--bg:#f5f4f0;--ink:#25252c;--mute:#65646f;--line:#dddcd6;--acc:#5a4c98}
+header{background:#f5f4f0;padding-block:15px}.brand{letter-spacing:-1.4px;font-size:26px}.brand i{background:repeating-linear-gradient(109deg,#3f355a 0 2px,transparent 2px 5px);clip-path:polygon(39% 0,100% 100%,0 100%);border-radius:0;width:29px}.brand span{border-left:1px solid #bcb9c2;padding-left:14px;margin-left:5px;letter-spacing:.02em;font-size:12px}nav{background:transparent;gap:5px}nav button,:root:not([data-theme]) nav button{border-radius:22px;padding:8px 18px;color:#605d68}nav button[aria-pressed=true],:root:not([data-theme]) nav button[aria-pressed=true]{background:#302d38;color:white}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin:18px 0 28px}.intro h1{font:normal clamp(44px,5.5vw,79px)/1 Georgia,serif;letter-spacing:-.068em}.intro h1 em{font-weight:400;color:#6b5888}.intro p{max-width:280px;font-size:14px;line-height:1.5;margin:0 0 3px}.layout{grid-template-columns:minmax(0,2.5fr) minmax(260px,1fr);gap:0;border:1px solid #d5d2d7;border-radius:20px;overflow:hidden;background:white;box-shadow:0 12px 40px -27px #25203265}.instrument{background:#181922;border:0;border-radius:0;color:#eceaf2;padding:0;align-self:stretch;display:flex;flex-direction:column}.cap,.instrument .toolbar{padding:16px 22px;background:#21212c}.cap h2{font-size:15px;font-weight:550;letter-spacing:.01em}.cap span{color:#bbdcd4;font:11px ui-monospace,monospace}.instrument canvas{margin:0;border-radius:0;background:transparent}#scene{background:radial-gradient(ellipse at 49% 45%,#333443,#11131d 80%);flex:1;display:grid;align-items:center}.toolbar{border-block:1px solid #41404d}.toolbar .rd{width:100%}.toolbar .rd label{color:#d2cedd;margin-right:auto}.toolbar button,:root:not([data-theme]) .toolbar button{background:#393945;color:#fff}.toolbar #pz{background:#e1d9f3;color:#282135}.metrics .st{background:transparent;border:0;margin:0;padding:16px 22px;display:flex;gap:20px}.metrics .st span{color:#aaa8b8;font-size:11px;min-width:68px}.metrics .st b{color:white;font:normal 22px/1.5 ui-monospace,monospace}.metrics details{margin:0;border:0;padding:0 22px 12px}.metrics summary{color:#cbc3de;font-size:12px}.metrics details .st{padding:12px 0}.layout aside{border:0;border-radius:0;padding:23px;background:#fcfbf8}aside h2{font:normal 26px Georgia,serif;letter-spacing:-1px}select,input:not([type]){background:#fff;border-color:#dad7df;padding:9px}label b{font-variant-numeric:tabular-nums}summary{color:#55416e}button,:root:not([data-theme]) button{background:#514166}.ruler{position:relative;height:8px;margin:16px 0 6px;border-radius:2px;background:linear-gradient(90deg,#b5adc0 0% 20%,#7355c2 22%,#486ed5 31%,#4aa9b3 37%,#67ae72 43%,#d7bb52 51%,#db8157 57%,#a94d60 69%,#8a747f 82% 100%)}.ruler i{position:absolute;left:var(--pos);top:-4px;height:16px;width:2px;background:#191721;box-shadow:0 0 0 1px white}.ticks{display:flex;justify-content:space-between;font:10px monospace;color:#6a6673}.rulergroup{margin-bottom:15px}#guided,#plots article,#book article{border-radius:0;border:0;border-top:1px solid #ccc9cf;background:transparent;padding:20px 0;margin-top:26px}#guided h2,#plots h2,#book h2{font:normal 28px Georgia,serif;letter-spacing:-1px}.ctl{background:transparent}.info{background:#eae6ed}.intro[hidden]{display:none}@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{display:block}.intro p{max-width:none;margin-top:12px}.metrics .st{gap:12px;padding:12px}.layout aside{padding:18px}.cap,.instrument .toolbar{padding:12px}.intro{margin:12px 0 20px}}@media(max-width:420px){.brand{font-size:20px;gap:5px}.brand i{width:20px}.metrics .st span{min-width:55px}.intro h1{font-size:42px}}
+.reader{margin:14px 0;background:#191b27;border-radius:15px;color:#f0eff5;padding:14px}.reader canvas{cursor:crosshair;border-radius:7px}.readbar,.marks{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.readbar{justify-content:space-between}.readbar span,.reader p{color:#c0c1d0;font-size:12px}.reader .marks button{background:#333340}.reader .marks button[aria-pressed=true]{background:#e4ddf6;color:#292533}.measure{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.measure output{flex:1 1 130px;padding:10px;background:#262834;border-radius:8px;font:12px/1.6 ui-monospace,monospace}.reader #comparison{border-top:1px solid #464653;margin-top:14px;padding:12px 0 0;font-size:13px}.reader button:disabled{opacity:.55}
+header{background:#161921;color:#f2f1ed;border:0;padding-block:13px}.brand span{color:#babdc7;border-color:#4a4d59}.brand i{background:repeating-linear-gradient(109deg,#c4ccef 0 2px,transparent 2px 5px)}nav{border:1px solid #404450;background:#222632;padding:3px}nav button,:root:not([data-theme]) nav button{color:#c2c6d1}nav button[aria-pressed=true],:root:not([data-theme]) nav button[aria-pressed=true]{color:#202330;background:#e8e7ef}
+main{max-width:1440px;padding:0 3vw 52px}.intro{position:relative;isolation:isolate;overflow:hidden;color:#f6f5f2;background:#171b24;margin:0 -3vw 25px;padding:40px 4vw 36px;display:block;border-radius:0 0 18px 18px}.intro h1{position:relative;font-size:clamp(44px,5.2vw,77px);margin:0}.intro h1 em{color:#e1cee5}.intro p{position:relative;color:#c7c9d4;max-width:440px;margin:14px 0 0}.intro canvas{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;background:transparent;z-index:-1}.layout{border-radius:16px;border-color:#bfc1c7;grid-template-columns:minmax(0,2.65fr) minmax(264px,1fr)}.cap{background:linear-gradient(115deg,#252934,#1b1e27);border-bottom:1px solid #3a3f4b}.cap h2{margin-right:auto}.focusBtn,:root:not([data-theme]) button.focusBtn{background:transparent;color:#e0e3ed;border:1px solid #505666;padding:5px 11px}.instrument .toolbar{background:#222530}.layout aside{box-shadow:inset 1px 0 #d7d7da;padding:22px}.layout aside select{padding:10px;font-size:14px}.layout aside label{margin:12px 0}.metrics .st{justify-content:space-between}.metrics .st span{flex:1}.metrics .st b{font-size:clamp(20px,2.1vw,33px);letter-spacing:-.07em}.metrics details .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}
+#analysis .analysisGrid{display:grid;grid-template-columns:205px minmax(0,1fr);gap:24px;align-items:start}.analysisNav{display:grid;gap:3px;border-top:1px solid #c8c7cc;padding-top:8px}.analysisNav button,:root:not([data-theme]) .analysisNav button{background:transparent;text-align:left;color:#555460;font-weight:500;padding:11px 12px;border-radius:7px}.analysisNav button[aria-pressed=true],:root:not([data-theme]) .analysisNav button[aria-pressed=true]{background:#dedee7;color:#242335;box-shadow:inset 3px 0 #73618b}.analysisGrid #plots article{margin:0;padding:0 0 15px;border:none}.analysisGrid #plots h2{margin:0 0 12px}.reader{padding:18px;border:1px solid #3b4052;background:linear-gradient(135deg,#262a38,#161924)}.reader canvas{margin:16px 0}.measure output{background:#313442}.compareNote{font-size:12px}.layout.isFocus{grid-template-columns:1fr;max-width:1150px;margin-inline:auto}.layout.isFocus aside{display:none}.layout.isFocus canvas{max-height:64vh;object-fit:contain}.layout.isFocus .instrument{border-radius:14px}.intro[hidden]{display:none}button:focus-visible,canvas:focus-visible{outline:3px solid #a08fca;outline-offset:3px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{margin-bottom:16px;padding:32px 4vw}.intro p{max-width:68%}#analysis .analysisGrid{display:block}.analysisNav{display:flex;overflow-x:auto;gap:5px;margin-bottom:18px;padding:5px 0}.analysisNav button{white-space:nowrap}.analysisNav button[aria-pressed=true]{box-shadow:none}.layout aside{box-shadow:none}.cap{gap:6px}}@media(max-width:480px){.intro p{max-width:83%}.intro h1{font-size:42px}.cap{padding:11px}.cap span{font-size:10px}.reader{padding:10px}.metrics .st{gap:4px}.metrics .st b{font-size:19px}.analysisGrid #plots h2{font-size:24px}}
+:root,:root:not([data-theme]){--bg:#080a0f;--panel:#11151d;--ink:#f4f6fa;--mute:#9ba4b5;--line:#282e39;--acc:#63d9ff;color-scheme:dark}body{font-size:14px;font-variant-numeric:tabular-nums}header{position:sticky;top:0;z-index:10;background:#0d1017;border-bottom:1px solid var(--line);padding:13px 3vw}.brand{font-size:14px;letter-spacing:.06em;font-weight:650}nav{border:0;background:transparent}nav button,:root:not([data-theme]) nav button{border-radius:5px;font-size:12px}nav button[aria-pressed=true],:root:not([data-theme]) nav button[aria-pressed=true]{background:#202a38;color:#bfefff;box-shadow:inset 0 -2px #63d9ff}main{padding-top:18px}.layout{background:#11151d;border-color:#282e39;border-radius:10px;box-shadow:none;align-items:start;grid-template-columns:minmax(0,3fr) 300px}.layout aside{background:#11151d;box-shadow:inset 1px 0 #282e39;max-height:80vh;overflow:auto;padding:16px}.layout aside h2{display:none}h2,#guided h2,#plots h2,#book h2,.analysisGrid #plots h2{font:600 18px/1.4 system-ui;letter-spacing:0}h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#bfc8d8;border-top:1px solid var(--line);padding-top:16px;margin:4px 0 10px}label{font-weight:400;color:#a6afbe}label b{color:#f4f6fa}select,input:not([type]),input[type=number],textarea{background:#161b25;border:1px solid #313847;color:#f4f6fa;border-radius:5px;padding:6px;font:inherit}input[type=number]{width:90px;max-width:100%;margin:3px 0}input[type=range]{accent-color:#79cde5}button,:root:not([data-theme]) button{background:#242d3c;color:#e7eef8;border-radius:5px;font-weight:500;font-size:12px;padding:8px 12px;transition:background 140ms}button:hover{filter:brightness(1.15)}summary{color:#a9cfe5}.info,.ctl,.entry{background:transparent;color:#b9c3d1;border-color:#282e39}.cap,.instrument .toolbar{background:#11151d}.cap h2{font-size:14px}#scene{background:#0d1017}.metrics .st b{letter-spacing:-.03em;font-size:25px}.analysisNav{border-color:#282e39}.analysisNav button,:root:not([data-theme]) .analysisNav button{color:#9ba4b5}.analysisNav button[aria-pressed=true],:root:not([data-theme]) .analysisNav button[aria-pressed=true]{background:#182333;color:#d4f4ff;box-shadow:inset 2px 0 #63d9ff}#guided,#book article,#plots article{border-color:#282e39}.reader{background:#0d1017;border:1px solid #282e39;border-radius:8px}.qbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.instrument>.qbar{padding:10px 20px}.qbar label{display:flex;align-items:center;gap:8px;margin:0}.svgWrap{width:100%;overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:6px}#scientific{width:100%;display:block;min-width:650px;touch-action:none}#qCursor{display:block;padding:12px;background:#11151d;font:12px ui-monospace,monospace}.entry{padding:15px 0}progress{accent-color:#63d9ff;width:100px}#quant{max-width:1200px;margin:auto}#datasetNote,#fitResult{min-height:24px;font-size:13px}#note{width:100%}@media(max-width:850px){header{flex-wrap:wrap}.layout{grid-template-columns:1fr}.layout aside{max-height:none}nav{width:100%;overflow:auto}main{padding-inline:12px}.qbar{gap:8px}.brand{font-size:12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{background:#0b0d11;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:32px;padding:0 28px;min-height:58px;background:#101318;border-bottom:1px solid #30343c}.brand{font-size:13px;letter-spacing:.015em;font-weight:650;white-space:nowrap}.brand:before{content:'';height:22px;width:22px;border:1px solid #939ead;border-radius:5px;background:repeating-linear-gradient(115deg,transparent 0 4px,#9aa6b7 4px 5px);display:inline-block}header nav{height:58px;align-items:stretch;border-radius:0;padding:0;gap:4px}header nav button,:root:not([data-theme]) header nav button{border-radius:0;font-size:13px;padding:0 15px}header nav button[aria-pressed=true],:root:not([data-theme]) header nav button[aria-pressed=true]{background:#191f28;color:#eef4fa;box-shadow:inset 0 -2px #88bdcb}.headReading{font-size:12px;color:#adbac8;white-space:nowrap}main{max-width:1650px;padding:20px 24px 44px}.layout{border:1px solid #363b43;grid-template-columns:minmax(0,1fr) minmax(270px,24%);align-items:stretch;border-radius:9px;overflow:hidden}.instrument{background:#13171d}.cap,.instrument .toolbar,.instrument>.qbar{background:#171b21;border-color:#303641}.cap{padding:15px 20px}.cap h2{font-weight:620;font-size:16px}.instrument>.qbar{margin:0;padding:8px 20px}.instrument .toolbar{padding:7px 20px}.instrument .metrics{background:#101419}.metrics>.st{gap:0;padding:15px 0}.metrics>.st>span{border-right:1px solid #32373f;padding:0 16px}.metrics>.st>span:last-child{border:0}.metrics>.st b{font:500 23px/1.45 system-ui;font-variant-numeric:tabular-nums;color:#e7edf5}#scene{background:#10151c;min-height:220px}.layout aside{background:#171a20;padding:0;overflow:auto;max-height:78vh;box-shadow:inset 1px 0 #343942}.layout aside>h2:first-child{display:block;padding:15px 18px;margin:0;font:600 15px system-ui;border-bottom:1px solid #323740}.insNav{display:flex;border-bottom:1px solid #303640;padding:0 8px}.insNav button,:root:not([data-theme]) .insNav button{flex:1;background:transparent;color:#9ba6b6;border-radius:0;padding:12px 3px}.insNav button[aria-pressed=true],:root:not([data-theme]) .insNav button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px #96baca}.layout aside>div[id],#advControls{padding:0 18px 12px}.layout aside h3{display:none}.layout aside label{display:block;margin:16px 0;color:#bfc8d5;font-size:12px}.layout aside input[type=number]{float:right;margin-top:-7px;width:76px}.layout aside label:after{content:'';display:block;clear:both}.layout aside select{background:#22272e;border-color:#414750}.layout aside input[type=range]{height:14px;margin:8px 0;accent-color:#afc3cc}.spectrumPreview{padding:10px 20px 8px;border-top:1px solid #303742;background:#101419}.previewHeading{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:550;color:#c7d1dc}.spectrumPreview canvas{height:74px;width:100%;background:transparent}.previewAxis{display:flex;justify-content:space-between;color:#99a6b6;font:10px ui-monospace,monospace}.analysisNav button{border-radius:3px}.layout.isFocus aside{display:none}@media(max-width:990px){.headReading{display:none}header{grid-template-columns:auto 1fr;gap:16px}}@media(max-width:800px){header{display:flex;padding:10px 12px 0;gap:4px}header nav{height:42px}main{padding:10px}.layout{grid-template-columns:1fr}.layout aside{max-height:none}.metrics>.st>span{padding:0 8px}.metrics>.st b{font-size:18px}}
+
+.mobileTools{display:none}#installSheet{max-width:min(360px,90vw);color:#f1f4f8;background:#171b22;border:1px solid #485163;border-radius:12px;padding:20px}#installSheet::backdrop{background:#0009}
+@media(max-width:800px){
+header{position:sticky;top:0;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;justify-content:space-between;min-height:48px}.brand{font-size:12px}.mobileTools{display:flex;align-items:center;gap:8px}.mobileTools output{font-size:10px;color:#b3c7c5}header nav{position:fixed;inset:auto 0 0;z-index:20;width:100%;height:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#12161c;border-top:1px solid #363c47;padding:2px max(4px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}header nav button{min-width:0;min-height:47px}main{padding:10px max(9px,env(safe-area-inset-right)) calc(75px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}.layout{display:flex;flex-direction:column}.layout aside{width:100%;border-top:1px solid #39414b}.instrument{width:100%}.instrument .cap,.instrument .toolbar,.instrument>.qbar,.spectrumPreview{padding-inline:12px}#scene{min-height:0}.metrics>.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.metrics>.st>span{min-width:0;padding-inline:7px}.metrics>.st b{font-size:17px}.reader,.qbar,.analysisGrid{min-width:0}.analysisNav{scroll-snap-type:x proximity}.analysisNav button{scroll-snap-align:start}.svgWrap{overscroll-behavior-x:contain}button,select,summary,.insNav button{min-height:44px}input[type=number],input:not([type]),select,textarea{font-size:16px!important}.layout aside input[type=range]{min-height:30px}.layout aside{overflow:visible}.qbar label{flex-wrap:wrap}.reader{padding:9px}.mobileTools button{min-height:38px}.two{grid-template-columns:1fr}.cap span{font-size:10px}#guided .ctl{grid-template-columns:minmax(0,1fr)}}
+
+.phoneIntro,.phoneAdjust,.tabGlyph,.sheetTop{display:none}
+@media(max-width:800px){
+:root{--phone-surface:#181c22}body{background:#0c0e12}header{min-height:46px;background:#101317}.brand{font-size:12px;font-weight:600}.mobileTools button{background:transparent!important;color:#aacee1!important}
+main{padding-inline:12px}.phoneIntro{display:flex;align-items:center;justify-content:space-between;margin:5px 2px 15px;gap:12px}.phoneIntro h1{font:650 clamp(24px,6.8vw,33px)/1.1 system-ui;letter-spacing:-.045em;margin:0}.phoneIntro output{font-size:12px;color:#a7b1bf;display:block;margin-top:4px}.phoneAdjust{display:inline-flex;align-items:center;gap:7px;background:#dbe9ef!important;color:#152329!important;font-size:13px!important;padding:10px 14px!important;border-radius:11px!important}
+header nav{background:#14171c;box-shadow:0 -1px 0 #31353d;padding-top:4px}header nav button,:root:not([data-theme]) header nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:51px;font:550 10px/1.15 system-ui;color:#a6afba!important;background:transparent!important;box-shadow:none!important}header nav button[aria-pressed=true]{color:#b9e8ff!important}.tabGlyph{display:block;width:21px;height:21px}.layout{background:#14181e;border-color:#343941;border-radius:13px}.layout aside{display:none}.cap{padding:9px 12px}.cap h2{font-size:14px}.instrument .toolbar{order:4}.instrument>.qbar{order:5}.instrument .metrics{order:3}.spectrumPreview{order:2}.instrument .toolbar .rd{justify-content:flex-start}.metrics>.st b{font-size:20px}.metrics>.st{padding-block:10px}.instrument>.qbar progress{flex:1;min-width:48px}.reader .readbar{align-items:center}.reader .readbar select{min-height:42px}.analysisNav{scrollbar-width:none}.analysisNav button{font-size:12px}#phoneSheet{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:650px;max-height:min(70dvh,620px);padding:0 16px calc(12px + env(safe-area-inset-bottom));background:#191d23;color:#edf1f6;border:1px solid #464d58;border-bottom:0;border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}#phoneSheet::backdrop{background:rgba(0,0,0,.4)}#phoneSheet aside{padding:0;border:0;background:transparent}#phoneSheet aside>h2,#phoneSheet h3{display:none}.sheetTop{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#191d23;z-index:2;padding-top:10px}.sheetTop strong{font-size:17px}.sheetTop button{background:transparent!important;color:#b7e0f3!important}.insNav{margin:8px 0 14px;border:0;padding:3px;background:#101318;border-radius:10px}.insNav button[aria-pressed=true],:root:not([data-theme]) .insNav button[aria-pressed=true]{background:#303843;border-radius:7px;box-shadow:none}.insNav button{min-height:40px}#phoneSheet label{margin:13px 0;font-size:13px}#phoneSheet input[type=range]{height:32px}#phoneSheet select{width:100%}#phoneSheet input[type=number]{font-size:16px}.phoneAdjust:active,.tabGlyph:active{opacity:.78}
+}
+.instrumentIcon,.sampleLinks{display:none}.structureCaption{font-size:13px;color:#9da8b6}
+@media(max-width:800px){.instrumentIcon{display:inline-block;width:22px;height:22px;flex:none}.phoneAdjust{display:inline-flex;align-items:center}.sampleLinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.sampleLinks button{display:flex;align-items:center;justify-content:center;gap:6px;background:#252d36;color:#dfebf2;font-size:12px}.insNav button{display:flex;align-items:center;justify-content:center;gap:5px}.insNav .instrumentIcon{width:18px;height:18px}.two canvas#st{width:100%;max-width:520px;margin:auto!important;image-rendering:auto}.analysisNav{position:sticky;top:55px;background:#0c0e12;z-index:2}.analysisNav button[aria-pressed=true]{border-bottom:2px solid #b4dfec}.phoneIntro output{line-height:1.5}.phoneIntro .phoneAdjust{white-space:nowrap}}</style><meta name="theme-color" content="#101318"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Optical Lab"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"></head><body><header><div class="brand"><i aria-hidden="true"></i> Optika <span>Laboratorium virtual</span></div><nav aria-label="Ruang kerja"><button data-view="bench" aria-pressed="true">Instrumen</button><button data-view="analysis">Analisis</button><button data-view="book">Jurnal</button></nav></header><main><div class="intro"><canvas id="opticalArt" aria-hidden="true"></canvas><h1>Spektroskopi <em>optik</em></h1><p>Telusuri perjalanan foton dari sumber cahaya hingga detektor.</p></div><section id="bench"><div class="layout"><article class="instrument"><div class="cap"><h2>Meja optik</h2><button id="focusDesk" class="focusBtn" aria-pressed="false">Perbesar</button><span id="state">● Akuisisi aktif</span></div><div id="scene"><canvas id="ex" width="800" height="340"></canvas></div><div class="toolbar"><div class="rd"><label><input type="checkbox" id="log" checked> Skala log</label><button id="pz">Jeda</button><button id="rs">Reset hitungan</button></div></div><div class="metrics">
+<div class="st"><span>Foton: <b id="s0">0</b></span><span>Diserap: <b id="s1">0</b></span><span>Rayleigh: <b id="s2">0</b></span><span>Raman: <b id="s3">0</b></span><span>Fluoresensi: <b id="s4">0</b></span><span>Fosfor.: <b id="s7">0</b></span><span>Anti-Stokes: <b id="s8">0</b></span><span>τ fluor.: <b id="s9">–</b></span><span>τ fosfor.: <b id="s10">–</b></span><span>%T terukur: <b id="s5">–</b></span><span>A teori: <b id="s6">–</b></span></div>
+
+</div></article><aside><h2>Pengaturan optik</h2><div id="primary"><label>Molekul / sampel<select id="mol">
+<option value="fluo">Fluorescein</option><option value="rhod">Rhodamin 6G</option><option value="karo">β-karoten</option>
+<option value="antr">Antrasena</option><option value="benz">Benzena</option><option value="poli">Poliena (atur konjugasi)</option><option value="air">Air (pelarut saja)</option><option value="mys">Sampel tak dikenal (acak)</option><optgroup label="Pangan, pewarna, pemalsuan"><option value="caff">Kafein</option><option value="rhob">Rhodamin B (pewarna ilegal)</option><option value="allu">Allura red (pewarna aman)</option><option value="meta">Metanil yellow (pewarna ilegal)</option><option value="curc">Kurkumin</option><option value="chlo">Klorofil (minyak zaitun)</option><option value="ribo">Riboflavin (vitamin B2)</option><option value="quin">Kuinin (tonic water)</option></optgroup><optgroup label="Obat dan alkohol (Raman)"><option value="para">Parasetamol</option><option value="lakt">Laktosa (pengisi tablet)</option><option value="etoh">Etanol</option><option value="meoh">Metanol</option><option value="tolu">Toluena</option></optgroup><optgroup label="Biomolekul dan lingkungan"><option value="trp">Triptofan</option><option value="gfp">GFP (protein fluoresen)</option><option value="mb">Metilen biru</option><option value="pyr">Piren (polutan PAH)</option></optgroup><optgroup label="Keamanan dokumen"><option value="tinta">Tinta pengaman UV (uang asli)</option><option value="oba">Pencerah optik (kertas biasa/palsu)</option></optgroup></select></label><label id="nbox" style="display:none">Ikatan rangkap terkonjugasi n: <b id="nv">4</b><input type="range" id="nconj" min="1" max="11" value="4"></label><label>Sumber cahaya<select id="src"><option value="l">Laser (monokromatik)</option><option value="b">Broadband (UV–tampak–NIR 250–900 nm)</option></select></label><label>Panjang gelombang laser: <b id="lv">532</b> nm<input type="range" id="lam" min="250" max="900" value="532"></label><label>Konsentrasi: <b id="cv"></b><input type="range" id="conc" min="-1" max="5" step="0.05" value="1"></label></div><details><summary>Parameter lanjutan</summary><div id="advanced"><label>Tebal kuvet: <b id="ev">1.0</b> cm<input type="range" id="len" min="0.2" max="2" step="0.1" value="1"></label><label>Koloid / kekeruhan: <b id="tv">0</b><input type="range" id="turb" min="0" max="100" value="0"></label><label>Penguat Raman: <b id="bv">3</b>×<input type="range" id="boost" min="1" max="10" value="3"></label><label>Suhu sampel: <b id="tmv">300</b> K<input type="range" id="temp" min="100" max="1000" step="10" value="300"></label><label>Quencher [Q]: <b id="qv">0</b> mM<input type="range" id="qq" min="0" max="100" value="0"></label><label>Ukuran partikel koloid: <b id="szv">50</b> nm<input type="range" id="size" min="10" max="1500" value="50"></label><label>Polarisasi sumber<select id="pol"><option value="u">Tak terpolarisasi</option><option value="v">Vertikal (dalam bidang layar)</option><option value="h">Horizontal (tegak lurus layar)</option></select></label><label>Intensitas sumber<input type="range" id="rate" min="1" max="12" value="4"></label><div><div class="mu" style="font-size:13px">Posisi detektor spektrum</div>
+<div class="rd"><label><input type="radio" name="det" value="f"> Depan 0° (UV-Vis)</label><label><input type="radio" name="det" value="s" checked> Samping 90° (fluoresensi)</label><label><input type="radio" name="det" value="b"> Belakang 180° (Raman)</label></div></div>
+</div></details></aside></div><article id="guided"><h2>Eksperimen terpandu</h2><div class="ctl"><label>Studi kasus<select id="case"><option value="">(pilih untuk mengatur otomatis)</option><option value="caf">Kadar kafein dalam minuman energi</option><option value="alc">Miras oplosan: etanol atau metanol?</option><option value="pill">Obat palsu: parasetamol vs pengisi</option><option value="money">Uang palsu: tinta pengaman vs kertas biasa</option><option value="dye">Pewarna ilegal pada kerupuk/saus</option><option value="oil">Keaslian minyak zaitun</option><option value="pah">Pencemaran minyak (PAH)</option><option value="tonic">Kuinin dan kuenching klorida</option><option value="mys">Identifikasi sampel tak dikenal</option></select></label><label>Tebakan identitas sampel<select id="guess"></select></label><div class="rd"><button id="gb">Tebak</button><span id="gres"></span></div><div class="info" id="caseinfo" style="grid-column:1/-1">Pilih studi kasus: sampel, sumber, dan detektor diatur otomatis, lalu Anda menjawab pertanyaannya dari spektrum.</div></div>
+<details><summary>Praktikum Beer–Lambert</summary><p>Pilih “Mulai praktikum”. Prediksi perubahan absorbansi ketika tebal kuvet naik dari 1 menjadi 2 cm. Catat hasil awal di Jurnal, ubah tebal kuvet pada Parameter lanjutan, lalu rekam hasil kedua.</p><button id="lesson">Mulai praktikum</button><details><summary>Periksa penalaran</summary><p>Pada λ dan konsentrasi tetap, A = εℓc. Menggandakan ℓ menggandakan A. Fraksi transmisi ideal berubah dari T menjadi T². Hitungan foton juga dipengaruhi hamburan dan fluktuasi statistik.</p></details></details></article></section><section id="analysis" hidden><div id="plots"><article><h2>Pandangan molekul: apa yang terjadi saat satu foton berinteraksi</h2><canvas id="mv" width="800" height="270"></canvas><p class="mu" style="font-size:13px">Kiri: molekul (awan π menyala saat tereksitasi, atom bergetar). Kanan: tingkat energi dan lompatan elektron. Tiap interaksi di kuvet diputar ulang di sini, satu per satu.</p></article><article><h2>Spektrum absorpsi (biru), emisi (hijau), dan eksitasi (oranye putus-putus)</h2>
+<canvas id="p1" width="800" height="190"></canvas>
+</article><article><h2>Spektrum yang ditangkap detektor (histogram foton)</h2>
+<div class="reader"><div class="readbar"><strong>Inspektor spektrum</strong><button id="keepCurve">Simpan kurva pembanding</button></div><canvas id="p2" width="800" height="190" tabindex="0" aria-label="Histogram detektor. Klik untuk memasang penanda atau gunakan tombol panah."></canvas><div class="readbar"><div class="marks" aria-label="Penanda aktif"><button id="markA" aria-pressed="true">A</button><button id="markB" aria-pressed="false">B</button></div><span>Pilih penanda, lalu klik grafik atau gunakan tombol ← → pada grafik.</span></div><div class="measure"><output id="readA"></output><output id="readB"></output><output id="readDiff"></output></div><div id="comparison" hidden><strong>Kurva pembanding · garis putih putus-putus</strong><p id="curveLabel"></p><p>Batang berwarna menunjukkan pengukuran aktif. Kedua spektrum dinyatakan per 1.000 foton datang.</p><button id="dropCurve">Lepas pembanding</button></div></div>
+<p class="mu" style="font-size:13px">Puncak tajam di λ sumber = Rayleigh/berkas lurus; puncak kecil di dekatnya = Raman (Stokes, ke arah λ lebih panjang); pita lebar = fluoresensi. Raman asli ~10⁻⁸ dari foton datang, jadi diperbesar agar terlihat. Dekat pita absorpsi, Raman otomatis menguat (resonance Raman).</p>
+
+</article><article><h2>Kuenching, inner filter, dan pola hamburan</h2><canvas id="p3" width="800" height="200"></canvas><p class="mu" style="font-size:13px">Detektor 90° hanya menerima cahaya dari pusat kuvet (kotak hijau putus-putus), sehingga pada A tinggi eksitasi sudah habis sebelum mencapai pusat: sinyal fluoresensi turun (inner filter).</p></article><article><h2>Peluruhan fluoresensi (time-resolved, sumbu y log)</h2><canvas id="p4" width="800" height="190"></canvas></article><article><h2>Struktur dan penjelasan</h2>
+<div class="two"><canvas id="st" width="300" height="120" style="margin:0"></canvas><div class="info" id="info"></div></div>
+</article></div></section><section id="book" hidden><article><h2>Jurnal pengukuran</h2><p>Rekam kondisi instrumen dan hitungan detektor untuk membandingkan dua percobaan. Catatan berlaku selama halaman ini terbuka.</p><label>Catatan pengamatan<input id="note" maxlength="180" placeholder="Apa yang berubah pada spektrum?"></label><div class="actions"><button id="record">Catat pengukuran</button><button id="csv" disabled>Unduh CSV</button></div><div id="entries" aria-live="polite">Belum ada pengukuran.</div></article></section></main><script>
+const $=id=>document.getElementById(id);
+const cl=[165,217,258,296,334,364,390,410,430,450,470];
+const M={
+fluo:{n:'Fluorescein',abs:[[490,22,76000],[320,25,15000]],em:[515,22],phi:.9,isc:.05,ph:[700,30],pp:.1,tf:4,tp:5,ram:[[1180,.6],[1320,.5],[1600,1]],c:1,note:'Kerangka xanthene yang kaku dan planar menekan jalur nonradiatif, sehingga rendemen kuantum tinggi (Φ≈0,9).'},
+rhod:{n:'Rhodamin 6G',abs:[[530,18,116000],[345,25,12000]],em:[555,22],phi:.95,tf:4.1,ram:[[1360,1],[1510,1.2],[1650,.8]],c:.7,note:'Pewarna xanthene kaku; absorpsi sangat kuat dan Φ≈0,95. Stokes shift hanya sekitar 25 nm.'},
+karo:{n:'β-karoten',abs:[[425,18,80000],[450,28,140000],[480,22,120000]],em:[0,0],phi:0,ram:[[1008,.3],[1156,1],[1520,2]],c:.7,note:'11 ikatan rangkap terkonjugasi. Menyerap biru (≈450 nm) sehingga tampak oranye. Fleksibel, hampir tak berfluoresensi. Raman resonansi sangat kuat untuk C=C (1520) dan C–C (1156).'},
+antr:{n:'Antrasena',abs:[[340,8,6000],[356,9,8000],[375,10,7000]],em:[400,18],phi:.3,isc:.6,ph:[680,25],pp:.4,tf:5,tp:100,ram:[[1400,1],[1560,.7]],c:2,note:'Tiga cincin benzena terpadu, planar. Serap UV-A, emisi biru-ungu. Gunakan sumber ≈ 356 nm.'},
+benz:{n:'Benzena',abs:[[255,6,200],[200,12,8000]],em:[285,14],phi:.07,isc:.5,ph:[345,18],pp:.5,tf:30,tp:1000,ram:[[992,2],[1178,.3],[3062,1]],c:3.5,note:'Pita π→π* terlarang simetri (ε kecil, ≈ 255 nm). Raman khas: breathing cincin 992 cm⁻¹ dan C–H 3062 cm⁻¹.'},
+caff:{n:'Kafein',f:'C₈H₁₀N₄O₂',s:'pur',lam:273,abs:[[273,16,9700],[205,12,25000]],em:[0,0],phi:0,ram:[[556,1.5],[1328,1.6],[1600,1],[1655,.8],[1700,.6]],c:1.8,note:'Purin dengan dua gugus C=O. Menyerap kuat di 273 nm (ε ≈ 9700) tetapi hampir tidak berfluoresensi, sehingga dianalisis dengan UV-Vis atau HPLC-UV. Raman: 556 dan 1328 cm⁻¹.'},
+rhob:{n:'Rhodamin B',f:'C₂₈H₃₁ClN₂O₃',s:'r3',hx:'O',lam:530,abs:[[554,20,106000],[350,30,8000]],em:[578,22],phi:.45,tf:2.8,ram:[[1280,1],[1360,1],[1507,1.2],[1650,1]],c:.5,note:'Pewarna xanthene yang dilarang dalam pangan. Menyerap ≈554 nm dan berpendar kuat ≈578 nm: ciri pembeda dari pewarna merah yang aman.'},
+allu:{n:'Allura red',f:'C₁₈H₁₄N₂Na₂O₈S₂',lam:504,abs:[[504,35,25000],[310,30,10000]],em:[0,0],phi:0,ram:[[1380,.8],[1500,1]],c:1.5,note:'Pewarna azo merah yang diizinkan. Menyerap ≈504 nm tetapi tidak berfluoresensi (isomerisasi azo membuang energi sebagai panas).'},
+meta:{n:'Metanil yellow',f:'C₁₈H₁₄N₃NaO₃S',lam:435,abs:[[435,40,20000],[260,25,14000]],em:[0,0],phi:0,ram:[[1140,.8],[1420,1],[1600,.8]],c:1.5,note:'Pewarna azo kuning yang dilarang untuk pangan (sering ditemukan pada tahu/kerupuk). Menyerap ≈435 nm tanpa fluoresensi.'},
+curc:{n:'Kurkumin',f:'C₂₁H₂₀O₆',lam:425,abs:[[425,32,55000]],em:[540,45],phi:.1,tf:1,ram:[[1160,.8],[1430,1],[1600,1.5]],c:1,note:'Pigmen kunyit; konjugasi panjang dengan gugus enol-keto. Menyerap ≈425 nm, fluoresensi lemah dan lebar (sangat bergantung pelarut).'},
+chlo:{n:'Klorofil (minyak zaitun)',f:'C₅₅H₇₂MgN₄O₅',lam:405,abs:[[430,14,110000],[662,11,70000]],em:[675,14],phi:.3,tf:6,ram:[[745,.8],[1290,1],[1550,1.2]],c:.3,note:'Cincin porfirin. Dieksitasi 405 nm, berpendar merah ≈675 nm. Minyak zaitun extra virgin mengandung klorofil; minyak olahan/campuran kehilangannya.'},
+ribo:{n:'Riboflavin (B2)',f:'C₁₇H₂₀N₄O₆',s:'r3',lam:445,abs:[[445,28,12000],[373,22,10600],[267,18,32000]],em:[530,30],phi:.25,tf:4.7,ram:[[1260,.8],[1350,1],[1550,1.2]],c:1,note:'Cincin isoaloksazin tiga serangkai, planar. Menyerap 445 dan 373 nm, berpendar hijau-kuning ≈530 nm; dipakai menandai vitamin B2 pada susu dan urin.'},
+quin:{n:'Kuinin (tonic water)',f:'C₂₀H₂₄N₂O₂',lam:350,abs:[[350,18,5000],[250,15,19000]],em:[450,35],phi:.55,tf:19,ram:[[1370,1],[1620,1]],c:1.5,note:'Kuinolin. Standar fluoresensi: Φ ≈ 0,55, emisi biru ≈450 nm. Ion klorida memadamkannya (Stern–Volmer): naikkan [Q].'},
+para:{n:'Parasetamol',s:'par',f:'C₈H₉NO₂',lam:243,abs:[[243,18,12000]],em:[0,0],phi:0,ram:[[797,.6],[857,1.2],[1236,1.2],[1328,1.3],[1612,2],[1648,1.5]],c:1.5,note:'Cincin aromatik + gugus amida. Pita Raman khas: 857, 1236, 1328, 1612 (cincin), 1648 cm⁻¹ (C=O amida). Tablet palsu biasanya tak memilikinya.'},
+lakt:{n:'Laktosa (pengisi)',f:'C₁₂H₂₂O₁₁',lam:785,abs:[],em:[0,0],phi:0,ram:[[355,.5],[1127,1.2],[1461,.7],[2900,1.5]],c:3,note:'Gula tanpa kromofor: tidak menyerap UV-Vis, hanya pita C–O/C–H di Raman. Pengisi umum tablet.'},
+etoh:{n:'Etanol',s:'eth',f:'C₂H₅OH',lam:785,abs:[],em:[0,0],phi:0,ram:[[433,.3],[884,1.3],[1050,.7],[1095,.8],[1455,.8],[2930,2]],c:3,note:'Alkohol aman diminum. Raman: 884 cm⁻¹ (C–C–O) dan 1050/1095 cm⁻¹ (C–O).'},
+meoh:{n:'Metanol',s:'met',f:'CH₃OH',lam:785,abs:[],em:[0,0],phi:0,ram:[[1035,2],[1455,.6],[2835,1],[2945,2]],c:3,note:'Beracun. Pita C–O di 1035 cm⁻¹ dan C–H di 2835/2945 cm⁻¹; tidak punya pita 884 cm⁻¹ milik etanol.'},
+tolu:{n:'Toluena',s:'tol',f:'C₇H₈',lam:262,abs:[[262,5,230],[206,12,7000]],em:[283,14],phi:.14,tf:34,ram:[[786,1.5],[1004,2],[1210,.8],[1604,.8],[3057,1]],c:3.5,note:'Aromatik sederhana. Pita 262 nm lemah; Raman khas: 1004 cm⁻¹ (breathing cincin) dan 786 cm⁻¹.'},
+trp:{n:'Triptofan',s:'ind',f:'C₁₁H₁₂N₂O₂',lam:280,abs:[[280,14,5600],[218,12,35000]],em:[350,32],phi:.13,tf:3,ram:[[760,1],[1010,1.5],[1340,.8],[1555,.8]],c:2,note:'Cincin indol. Fluoresensi intrinsik protein: eksitasi 280 nm, emisi ≈350 nm yang bergeser biru bila terkubur di inti hidrofobik.'},
+gfp:{n:'GFP (protein fluoresen)',f:'protein 27 kDa',lam:488,abs:[[488,18,55000],[395,16,25000]],em:[509,18],phi:.6,tf:2.6,ram:[[1160,.5],[1560,1]],c:.5,note:'Kromofor di dalam β-barrel yang kaku. Eksitasi 488 nm, emisi hijau ≈509 nm; penanda ekspresi gen dan lokalisasi protein.'},
+mb:{n:'Metilen biru',f:'C₁₆H₁₈ClN₃S',s:'r3',hx:'S',lam:650,abs:[[664,22,80000],[610,25,40000]],em:[686,25],phi:.04,tf:.4,ram:[[445,1],[1396,1],[1623,2]],c:.5,note:'Fenotiazin; menyerap merah ≈664 nm. Fluoresensi lemah karena persilangan antarsistem ke triplet yang efisien (dasar terapi fotodinamik).'},
+pyr:{n:'Piren (polutan PAH)',f:'C₁₆H₁₀',lam:335,abs:[[335,12,54000],[272,10,50000],[240,12,90000]],em:[375,12],phi:.65,tf:200,ram:[[592,.6],[1240,1],[1405,1],[1595,1.5]],c:.7,note:'Hidrokarbon aromatik polisiklik (pencemar minyak, asap). Fluoresensi kuat di UV-dekat dengan τ panjang, sehingga sangat peka terhadap kuenching oksigen.'},
+tinta:{n:'Tinta pengaman UV',f:'kompleks lantanida (disederhanakan)',lam:365,abs:[[365,25,20000]],em:[615,25],phi:.6,tf:30,ram:[[1300,1],[1600,.8]],c:1,note:'Tinta uang asli: menyerap UV 365 nm dan berpendar merah-oranye ≈615 nm. Waktu hidup sebenarnya jauh lebih panjang (µs–ms); di sini disederhanakan.'},
+oba:{n:'Pencerah optik (kertas)',f:'turunan stilbena',lam:365,abs:[[350,22,45000]],em:[435,28],phi:.8,tf:1,ram:[[1590,1],[1630,1]],c:1,note:'Kertas biasa/fotokopi mengandung pencerah optik yang berpendar biru ≈435 nm di bawah UV. Kertas uang asli tidak mengandungnya, sehingga kertas yang berpendar biru patut dicurigai.'},
+poli:{n:'Poliena',abs:[[258,17,50000]],em:[0,0],phi:0,ram:[[1150,.8],[1530,1.5]],c:1.3,note:''},
+air:{n:'Air',abs:[],em:[0,0],phi:0,ram:[[1640,.3],[3400,.6]],c:0,note:'Tidak menyerap di daerah tampak. Raman air lemah (O–H ≈ 3400 cm⁻¹), sehingga air cocok sebagai pelarut Raman. Naikkan koloid untuk melihat Rayleigh ∝ 1/λ⁴.'}};
+function rgb(l){if(l<380)return[160,110,255];if(l>780)return[200,50,50];let r=0,g=0,b=0;
+if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;
+const f=l<420?.3+.7*(l-380)/40:l>700?.3+.7*(780-l)/80:1;return[r*f*255|0,g*f*255|0,b*f*255|0]}
+const gs=(x,m,w)=>Math.exp(-.5*((x-m)/w)**2);
+let m,lam,L,c,eps,A,sr,sm,rn,emax;
+function E(x){return m.abs.reduce((s,a)=>s+a[2]*gs(x,a[0],a[1]),0)}
+function prm(){const k=$('mol').value;m=M[k];
+if(k=='poli'){const n=+$('nconj').value;m.abs=[[cl[n-1],15+2*n,10000+12000*n]];m.note=`Konjugasi ${n} ikatan rangkap → λmax ≈ ${cl[n-1]} nm. Makin panjang konjugasi, celah HOMO–LUMO mengecil dan pita bergeser ke merah (batokromik). Geser n untuk melihatnya.`}
+lam=+$('lam').value;L=+$('len').value;c=10**+$('conc').value;
+emax=1;for(let x=250;x<=900;x+=2)emax=Math.max(emax,E(x));
+eps=E(lam);A=eps*L*c*1e-6;
+const w=(550/lam)**4;sr=(.004+.02*+$('turb').value)*w;
+rn=m.ram.reduce((s,b)=>s+b[1],0);
+sm=.004*rn*(1+25*eps/emax)*(.3+Math.log10(1+c)/2)*+$('boost').value;
+$('lv').textContent=lam;T0=+$('temp').value;Qm=+$('qq').value;$('tmv').textContent=T0;$('qv').textContent=Qm;$('szv').textContent=$('size').value;$('ev').textContent=L.toFixed(1);$('tv').textContent=$('turb').value;$('bv').textContent=$('boost').value;$('nv').textContent=$('nconj').value;
+$('cv').textContent=c<1000?c.toFixed(c<10?1:0)+' µM':(c/1000).toFixed(c<1e4?1:0)+' mM';
+$('nbox').style.display=k=='poli'?'flex':'none'}
+let P=[],H={f:new Array(650).fill(0),s:new Array(650).fill(0),b:new Array(650).fill(0)},S,paused=false,acc=0;
+function rst(){H={f:new Array(650).fill(0),s:new Array(650).fill(0),b:new Array(650).fill(0)};S={n:0,a:0,r:0,m:0,f:0,t:0,p:0,asn:0,tf:0,nf:0,tp:0,np:0};TF=[];P=[]}
+const CX=400,CY=170,PX=150;
+let BB=false,T0=300,Qm=0,TF=[],KSV=.15,SECRET=null;
+function pr(l){const e=E(l);return{a:e*L*c*1e-6,s:.004*(550/l)**4+.02*+$('turb').value*sig(l),q:.004*rn*(1+25*e/emax)*(.3+Math.log10(1+c)/2)*+$('boost').value}}
+function spawn(){const l0=BB?250+Math.random()*650:lam,o=pr(l0);const p={x:70,y:CY+(Math.random()-.5)*10,vx:5,vy:0,lam:l0,t:'ex',d:0};
+const r=()=>Math.random()||1e-9;
+const da=o.a>0?-Math.log10(r())*L/o.a:1e9,dr=-Math.log(r())/o.s,dm=o.q>0?-Math.log(r())/o.q:1e9;
+const d=Math.min(da,dr,dm);if(d<L){p.ev=da==d?'a':dr==d?'r':'m';p.ex=CX-L*PX/2+d*PX}else p.ev=null;
+S.n++;P.push(p)}
+function dir(p,sp){const a=Math.random()*6.283;p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp}
+function gauss(mu,sd){return mu+sd*(Math.random()+Math.random()+Math.random()-1.5)*1.6}
+function event(p){
+if(p.ev=='a'){S.a++;const rr=Math.random(),pf=m.phi/(1+KSV*Qm),pi=m.isc||0,tf=(m.tf||5)/(1+KSV*Qm),tp=m.tp||0;
+const heat=()=>P.push({x:p.x,y:p.y,t:'heat',life:40,vx:0,vy:-.6,lam:700});
+if(rr<pf){trig('f',p.lam,m.em[0]);S.f++;const td=-Math.log(Math.random()||1e-9)*tf;S.tf+=td;S.nf++;TF.push(td);const q={x:p.x,y:p.y,sx:p.x,t:'fl',lam:gauss(m.em[0],m.em[1]),delay:15+Math.min(120,td*6)};dir(q,4);P.push(q)}
+else if(rr<pf+pi&&m.ph){const pp=(m.pp||.5)/(1+5*KSV*Qm);if(Math.random()<pp){trig('p',p.lam,m.ph[0]);S.p++;const td=-Math.log(Math.random()||1e-9)*tp;S.tp+=td;S.np++;const q={x:p.x,y:p.y,sx:p.x,t:'fl',lam:gauss(m.ph[0],m.ph[1]),delay:150+Math.min(350,td*40)};dir(q,4);P.push(q)}else{trig('h',p.lam,0);heat()}}
+else{trig('h',p.lam,0);heat()}p.dead=1}
+else if(p.ev=='r'){S.r++;trig('r',p.lam,p.lam);p.t='ray';sdir(p,p.lam);p.sx=p.x}
+else{S.m++;let t=Math.random()*rn,b=m.ram[0];for(const x of m.ram){t-=x[1];if(t<=0){b=x;break}}
+const li=p.lam,rr=asr(li,b[0]),isAS=Math.random()<rr/(1+rr);if(isAS)S.asn++;p.lam=1e7/(1e7/li+(isAS?1:-1)*b[0]);trig(isAS?'n':'m',li,p.lam,b[0]);p.t='ram';p.sx=p.x;dir(p,4)}
+p.ev=null}
+function bin(l){return Math.max(0,Math.min(649,Math.floor(l-250)))}
+function step(){acc+=+$('rate').value*.3;while(acc>=1&&P.length<1600){acc--;spawn()}acc=Math.min(acc,1);
+for(const p of P){if(p.dead)continue;
+if(p.t=='heat'){p.y+=p.vy;if(--p.life<=0)p.dead=1;continue}
+if(p.delay>0){p.delay--;continue}
+p.x+=p.vx;p.y+=p.vy;
+if(p.t=='ex'&&p.ev&&p.x>=p.ex)event(p);
+if(p.x>800||p.x<0||p.y<0||p.y>340){const k=p.x>800?'f':p.x<0?'b':'s';if(p.lam>=250&&p.lam<=900&&!(k=='s'&&p.t!='ex'&&p.sx!==undefined&&Math.abs(p.sx-CX)>35))H[k][bin(p.lam)]++;if(p.t=='ex')S.t++;p.dead=1}}
+P=P.filter(p=>!p.dead)}
+function draw(){const g=$('ex').getContext('2d');g.clearRect(0,0,800,340);
+const w=L*PX,x0=CX-w/2,x1=x0+w,y=CY-80;
+const beam=BB?'210,218,244':rgb(lam).join(',');
+g.save();
+g.font='11px monospace';
+for(let x=20;x<800;x+=20){for(let y=16;y<340;y+=20){g.fillStyle='rgba(201,203,231,.14)';g.fillRect(x,y,1,1)}}
+const glow=g.createLinearGradient(0,CY-14,0,CY+14);
+glow.addColorStop(0,'transparent');glow.addColorStop(.5,'rgba('+beam+',.28)');glow.addColorStop(1,'transparent');
+g.fillStyle=glow;g.fillRect(62,CY-14,x0-62,28);g.globalAlpha=.22+.7*Math.pow(10,-A);g.fillRect(x1,CY-14,770-x1,28);g.globalAlpha=1;
+function plate(x,y,w,h){const metal=g.createLinearGradient(x,y,x,y+h);metal.addColorStop(0,'#aaa7b1');metal.addColorStop(.22,'#5c5c6a');metal.addColorStop(.78,'#333440');metal.addColorStop(1,'#777783');g.fillStyle=metal;g.fillRect(x,y,w,h);g.strokeStyle='#93909c';g.lineWidth=.8;g.strokeRect(x+.5,y+.5,w-1,h-1)}
+plate(8,CY-15,48,30);plate(56,CY-9,9,18);
+g.fillStyle='#292a35';for(let x=14;x<43;x+=5)g.fillRect(x,CY-11,2,22);
+const glass=g.createLinearGradient(x0,0,x1,0);glass.addColorStop(0,'rgba(224,234,249,.42)');glass.addColorStop(.06,'rgba(195,223,235,.12)');glass.addColorStop(.54,'rgba(152,200,219,.07)');glass.addColorStop(.96,'rgba(192,218,235,.19)');glass.addColorStop(1,'rgba(228,238,249,.5)');
+g.fillStyle=glass;g.fillRect(x0,y,w,160);g.strokeStyle='#b6c3ce';g.lineWidth=1.1;g.strokeRect(x0,y,w,160);
+g.beginPath();g.moveTo(x0,y);g.lineTo(x0+8,y-6);g.lineTo(x1+8,y-6);g.lineTo(x1,y);g.moveTo(x1+8,y-6);g.lineTo(x1+8,y+154);g.lineTo(x1,y+160);g.stroke();
+g.fillStyle='rgba(136,204,210,.12)';g.fillRect(x0+2,y+22,w-4,136);g.strokeStyle='rgba(181,229,229,.6)';g.beginPath();g.moveTo(x0+2,y+21);g.quadraticCurveTo(CX,y+25,x1-2,y+21);g.stroke();
+g.strokeStyle='#98b7a9';g.setLineDash([2,5]);g.strokeRect(CX-35,y,70,160);g.setLineDash([]);
+g.fillStyle='#abb9c5';for(let n=0;n<Math.min(160,+$('turb').value*1.6);n++)g.fillRect(x0+(n*7919%1000)/1000*w,y+24+(n*104729%1000)/1000*130,2,2);
+plate(772,CY-30,28,60);plate(CX-32,0,64,9);plate(CX-32,331,64,9);plate(0,40,9,54);
+g.fillStyle='#c5c6d3';g.fillText('Sumber',10,CY+38);g.fillText('0°',774,CY+48);g.fillText('90°',CX-9,28);g.fillText('180°',12,110);g.textAlign='center';g.fillText('Kuvet · '+L.toFixed(1)+' cm',CX,CY+105);g.restore();g.font='11px monospace';
+for(const p of P){const q=rgb(p.lam);
+if(p.t=='heat'){g.fillStyle=`rgba(255,140,40,${p.life/40})`;g.fillRect(p.x,p.y,3,3);continue}
+if(p.delay>0){g.fillStyle=`rgba(${q},.5)`;g.beginPath();g.arc(p.x,p.y,3+Math.sin(p.delay)*1.5,0,6.3);g.fill();continue}
+g.fillStyle=`rgb(${q})`;g.beginPath();g.arc(p.x,p.y,p.t=='ex'?2.2:2,0,6.3);g.fill()}
+g.fillStyle='#fff';g.fillText(BB?'250–900 nm':'λ '+lam+' nm',12,18)}
+function axes(g,ymax,lab){g.strokeStyle='#3a4468';g.fillStyle='#9fb0e0';g.font='11px system-ui';g.lineWidth=1;
+for(let x=300;x<=900;x+=100){const px=(x-250)/650*760+30;g.beginPath();g.moveTo(px,10);g.lineTo(px,160);g.stroke();g.fillText(x,px-9,176)}
+g.fillText('λ (nm)',760,186);g.fillText(lab,34,22)}
+function plot1(){const g=$('p1').getContext('2d');g.clearRect(0,0,800,190);
+const X=x=>(x-250)/650*760+30;let mx=.01;const ys=[];for(let x=250;x<=900;x+=2){const a=E(x)*L*c*1e-6;ys.push(a);mx=Math.max(mx,a)}
+mx*=1.15;axes(g,mx,'A (maks '+mx.toFixed(2)+')');
+g.strokeStyle='#6d86ff';g.lineWidth=2;g.beginPath();ys.forEach((a,i)=>{const px=X(250+i*2),py=160-a/mx*150;i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();
+if(m.phi>0){g.strokeStyle='#4fd6a0';g.beginPath();for(let x=250;x<=900;x+=2){const py=160-gs(x,m.em[0],m.em[1])*m.phi*120;x==250?g.moveTo(X(x),py):g.lineTo(X(x),py)}g.stroke()}
+if(m.phi>0){const fx=[];let fm=1e-9;for(let x=250;x<=900;x+=2){const a=E(x)*L*c*1e-6,v=a*Math.pow(10,-a/2);fx.push(v);fm=Math.max(fm,v)}g.strokeStyle='#ffa94d';g.lineWidth=2;g.setLineDash([4,3]);g.beginPath();fx.forEach((v,i)=>{const py=160-v/fm*110;i?g.lineTo(X(250+i*2),py):g.moveTo(X(250+i*2),py)});g.stroke();g.setLineDash([])}const q=rgb(lam);if(BB)return;g.strokeStyle=`rgb(${q})`;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(lam),10);g.lineTo(X(lam),160);g.stroke();g.setLineDash([])}
+const markedBins=[null,null];
+let activeMarker=0, referenceCurve=null;
+let channelWidth=1,displayBins=650,binPitch=760/650;
+function groupedCounts(bins){const out=Array(displayBins).fill(0);bins.forEach((v,i)=>out[Math.floor(i/channelWidth)]+=v);return out}
+const widthControl=document.createElement('label');widthControl.innerHTML='Lebar bin <select aria-label="Lebar bin spektrum"><option>1 nm</option><option>2 nm</option><option>5 nm</option><option>10 nm</option></select>';
+document.querySelector('.reader .readbar').append(widthControl);
+widthControl.lastElementChild.onchange=e=>{const previous=channelWidth;channelWidth=parseInt(e.target.value);displayBins=650/channelWidth;binPitch=760/displayBins;markedBins.forEach((v,i)=>{if(v!==null)markedBins[i]=Math.floor((v+.5)*previous/channelWidth)});plot2()};
+const detKey=()=>document.querySelector('input[name=det]:checked').value;
+const midpoint=i=>250+(i+.5)*channelWidth;
+const ramanShift=(laser,wavelength)=>1e7*(1/laser-1/wavelength);
+function plot2(){
+ const g=$('p2').getContext('2d'), key=detKey(), h=groupedCounts(H[key]), log=$('log').checked;
+ const ref=referenceCurve;
+ const scale=(v,n)=>ref?(n?1000*v/n:0):v;
+ const transform=v=>log?Math.log10(1+v):v;
+ const live=h.slice(0,displayBins).map(v=>scale(v,S.n));
+ const saved=ref?groupedCounts(ref.bins).map(v=>scale(v,ref.n)):[];
+ const top=Math.max(...live,...saved,0.001),height=v=>140*transform(v)/transform(top);
+ const cv=$('p2'),px=Math.ceil(cv.clientWidth*Math.min(devicePixelRatio||1,3));if(px>0&&cv.width!==px){cv.width=px;cv.height=Math.round(px*190/800)}g.setTransform(cv.width/800,0,0,cv.height/190,0,0);g.clearRect(0,0,800,190);
+ axes(g,top,(ref?'Per 1.000 foton datang':'Foton per bin')+' · '+(log?'log₁₀(1 + y)':'linear')+' · maks '+Number(top.toPrecision(3)));
+ live.forEach((v,i)=>{const size=height(v);g.fillStyle='rgb('+rgb(midpoint(i))+')';g.fillRect(30+i*binPitch,160-size,binPitch*.92,size)});
+ if(ref){g.strokeStyle='#fff';g.lineWidth=1.7;g.setLineDash([5,3]);g.beginPath();saved.forEach((v,i)=>{const x=30+(i+.5)*binPitch,y=160-height(v);if(i)g.lineTo(x,y);else g.moveTo(x,y)});g.stroke();g.setLineDash([])}
+ markedBins.forEach((i,k)=>{
+  const name=k?'B':'A', out=$('read'+name);
+  if(i===null){out.textContent=name+' · Belum dipilih';return}
+  const x=30+(i+.5)*binPitch;g.strokeStyle=k?'#ffba89':'#b7acff';g.fillStyle=g.strokeStyle;g.beginPath();g.moveTo(x,28);g.lineTo(x,160);g.stroke();g.fillText(name,x+2,k?45:33);
+  let t=name+' · '+(250+channelWidth*i)+'–'+(250+channelWidth*(i+1))+' nm · '+h[i]+' foton';
+  if(ref)t+=' · per 1.000: aktif '+live[i].toFixed(2)+', pembanding '+saved[i].toFixed(2);
+  if(!BB&&key==='b')t+=' · Raman ≈ '+Math.round(ramanShift(lam,midpoint(i)))+' cm⁻¹ (pusat bin)';
+  out.textContent=t;
+ });
+ const [a,b]=markedBins;
+ $('readDiff').textContent=a===null||b===null?'Δλ · Pasang A dan B':'Δλ (B − A) = '+(channelWidth*(b-a))+' nm · pusat bin';
+ $('keepCurve').disabled=!S.n||!h.slice(0,displayBins).some(Boolean);
+}
+function selectMarker(k){activeMarker=k;['markA','markB'].forEach((id,j)=>$(id).setAttribute('aria-pressed',String(j===k)))}
+$('markA').onclick=()=>selectMarker(0);$('markB').onclick=()=>selectMarker(1);
+$('p2').onclick=e=>{
+ const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)*800/rect.width;
+ if(x<30||x>790)return;
+ markedBins[activeMarker]=Math.min(displayBins-1,Math.floor((x-30)/binPitch));selectMarker(1-activeMarker);plot2()
+};
+$('p2').onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();const current=markedBins[activeMarker]??Math.floor((lam-250)/channelWidth);
+ markedBins[activeMarker]=Math.max(0,Math.min(displayBins-1,current+(e.key==='ArrowRight'?1:-1)));plot2()
+};
+$('keepCurve').onclick=()=>{
+ const key=detKey();referenceCurve={bins:H[key].slice(),n:S.n};
+ $('curveLabel').textContent=[$('mol').selectedOptions[0].textContent,BB?'Broadband':lam+' nm',({f:'0°',s:'90°',b:'180°'})[key],c.toPrecision(3)+' µM',L+' cm','[Q] '+Qm+' mM',S.n+' foton datang'].join(' · ');
+ $('comparison').hidden=false;plot2()
+};
+$('dropCurve').onclick=()=>{referenceCurve=null;$('comparison').hidden=true;plot2()};
+function hex(g,cx,cy,r){g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g[i?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}g.closePath();g.stroke();g.beginPath();g.arc(cx,cy,r*.6,0,6.3);g.stroke()}
+function drawSt(){const g=$('st').getContext('2d');g.clearRect(0,0,300,120);g.strokeStyle='#cfe0ff';g.fillStyle='#cfe0ff';g.lineWidth=2;g.font='13px system-ui';const k=$('mol').value;
+if(k=='poli'){const n=+$('nconj').value,N=2*n,dx=Math.min(26,270/N);const pt=i=>[15+i*dx,i%2?45:75];
+for(let j=0;j<N-1;j++){const a=pt(j),b=pt(j+1);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();if(j%2==0){g.beginPath();g.moveTo(a[0],a[1]+5);g.lineTo(b[0],b[1]+5);g.stroke()}}
+g.fillText('C=C × '+n,10,110)}
+else if(k=='benz'){hex(150,55,34);g.fillText('C₆H₆',128,112)}
+else if(k=='antr'){[0,1,2].forEach(i=>hex(75+i*58,55,34));g.fillText('C₁₄H₁₀',128,112)}
+else g.fillText({fluo:'C₂₀H₁₂O₅ (xanthene)',rhod:'C₂₈H₃₁N₂O₃⁺ (xanthene)',karo:'C₄₀H₅₆ (11 C=C)',air:'H–O–H'}[k]||(k=='mys'?'(struktur disembunyikan)':(M[k].f||M[k].n)),20,60)}
+function info(){const t=[];if(BB){t.push('<b>Sumber broadband:</b> semua panjang gelombang datang sekaligus. Dengan detektor <b>depan</b> dan skala linear, lembah pada histogram adalah pita absorpsi sampel, dan inilah prinsip spektrofotometer UV-Vis. Detektor 90° menampilkan fluoresensi tanpa puncak laser.');t.push('<b>'+m.n+':</b> '+m.note);$('info').innerHTML=t.map(x=>'<p>'+x+'</p>').join('');return}const T=Math.pow(10,-A)*100;
+t.push(`<b>${m.n}</b>: ${m.note}`);
+t.push(`<b>Absorpsi/transmisi:</b> A = ${A.toFixed(3)} pada ${lam} nm, jadi %T ≈ ${T.toFixed(1)}%. ${A<.02?'Pada λ ini molekul hampir tidak menyerap; coba geser λ ke pita absorpsi (garis biru).':A>2?'A terlalu tinggi, hukum Beer–Lambert tidak linier lagi.':''}`);
+if(m.phi>0&&A>.02)t.push(`<b>Fluoresensi:</b> emisi sekitar ${m.em[0]} nm (Stokes shift ≈ ${Math.max(0,m.em[0]-lam)|0} nm dari sumber), Φ=${m.phi}. Pindahkan detektor ke 90°.`);
+else if(A>.02)t.push('<b>Fluoresensi:</b> energi terserap berubah menjadi panas (titik oranye), tidak ada emisi berarti.');
+const b=m.ram.reduce((a,x)=>x[1]>a[1]?x:a);t.push(`<b>Raman:</b> pita terkuat ${b[0]} cm⁻¹ → foton Stokes pada ${(1e7/(1e7/lam-b[0])).toFixed(1)} nm (anti-Stokes ${(1e7/(1e7/lam+b[0])).toFixed(1)} nm). Gunakan detektor 180°.`);
+t.push(`<b>Termometer Raman:</b> rasio anti-Stokes/Stokes pita ${b[0]} cm⁻¹ pada T = ${T0} K ≈ ${asr(lam,b[0]).toFixed(4)}; naik bila sampel dipanaskan.`);if(m.phi>0)t.push(`<b>Kuenching:</b> F₀/F = 1 + K<sub>SV</sub>[Q] = ${(1+KSV*Qm).toFixed(2)}; waktu hidup turun dari ${m.tf||5} ke ${((m.tf||5)/(1+KSV*Qm)).toFixed(2)} ns.`);if(m.isc)t.push(`<b>Fosforesensi:</b> ISC ${(m.isc*100)|0}% ke triplet T₁, emisi sekitar ${m.ph[0]} nm, jauh lebih lambat (ms–s). Oksigen/quencher memadamkannya lebih kuat.`);t.push(`<b>Partikel ${$('size').value} nm:</b> x = πd/λ = ${(Math.PI*$('size').value/lam).toFixed(2)} → ${gg(lam)>.15?'Mie (condong ke depan, bergantung λ lemah)':'Rayleigh (pola dipol, ∝ 1/λ⁴)'}. Polarisasi vertikal membuat Rayleigh 90° hilang.`);t.push(`<b>Rayleigh:</b> intensitas relatif terhadap 550 nm = ${((550/lam)**4).toFixed(2)}× (∝ 1/λ⁴).`);
+$('info').innerHTML=t.map(x=>'<p>'+x+'</p>').join('')}
+let EV=null,FR=0,GEO;
+function trig(ty,li,lo,sh){if(EV&&FR-EV.t0<(EV.ty=='p'?200:140))return;EV={ty,li,lo,sh,t0:FR}}
+function geo(){const k=$('mol').value,at=[],bd=[];
+const ring=(cx,cy,r)=>{const s=at.length;for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;at.push([cx+r*Math.cos(a),cy+r*Math.sin(a),'C'])}for(let i=0;i<6;i++)bd.push([s+i,s+(i+1)%6,i%2])};
+const chain=n=>{const N=2*n,dx=Math.min(34,340/N),x0=190-(N-1)*dx/2;for(let i=0;i<N;i++){at.push([x0+i*dx,135+(i%2?-20:20),'C']);if(i)bd.push([i-1,i,i%2])}};
+if(k=='benz')ring(190,135,52);
+else if(k=='antr'||k=='fluo'||k=='rhod'){const r=40,d=r*1.732;ring(190-d,135,r);ring(190,135,r);ring(190+d,135,r);if(k!='antr')at[7][2]='O'}
+else if(k=='karo')chain(11);else if(k=='poli')chain(+$('nconj').value);
+else if(k=='air'){at.push([190,105,'O'],[135,165,'H'],[245,165,'H']);bd.push([0,1,0],[0,2,0])}
+else{const S=(M[k]||{}).s||'';
+if(/^r\d$/.test(S)){const n=+S[1],r=n==1?52:n==2?44:38,d=r*1.732;for(let i=0;i<n;i++)ring(190+(i-(n-1)/2)*d,135,r);if(M[k].hx)at[7][2]=M[k].hx}
+else if(S=='pur'||S=='ind'){const r=44,cx=140,ex=cx+.866*r;ring(cx,135,r);at.push([ex+.951*r,135+.809*r,'N'],[ex+1.539*r,135,'C'],[ex+.951*r,135-.809*r,S=='pur'?'N':'C']);bd.push([0,6,0],[6,7,1],[7,8,0],[8,5,0]);if(S=='pur'){at.push([cx,218,'O'],[cx,52,'O']);bd.push([1,9,1],[4,10,1])}}
+else if(S=='eth'){at.push([150,150,'C'],[210,120,'C'],[270,150,'O']);bd.push([0,1,0],[1,2,0])}
+else if(S=='met'){at.push([160,120,'C'],[225,150,'O']);bd.push([0,1,0])}
+else if(S=='tol'){ring(170,135,45);at.push([250,158,'C']);bd.push([0,6,0])}
+else if(S=='par'){ring(130,135,40);at.push([60,155,'O'],[205,115,'N'],[245,100,'C'],[285,122,'O'],[245,60,'C']);bd.push([2,6,0],[5,7,0],[7,8,0],[8,9,1],[8,10,0])}
+if(!at.length)chain(5)}
+return{at,bd}}
+function wv(g,x1,y1,x2,y2,col){const L=Math.hypot(x2-x1,y2-y1)||1,n=L/3|0,ux=(x2-x1)/L,uy=(y2-y1)/L;g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();for(let i=0;i<=n;i++){const s=i*3,w=Math.sin(s*.45-FR*.5)*4,x=x1+ux*s-uy*w,y=y1+uy*s+ux*w;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+function eyy(ty,t){const sq={f:[[0,30,225,95],[30,60,95,115],[60,85,115,215],[110,130,215,225]],h:[[0,30,225,95],[30,60,95,115],[60,100,115,225]],r:[[0,30,225,45],[30,60,45,225]],m:[[0,30,225,45],[30,60,45,215],[110,135,215,225]],n:[[0,30,215,45],[30,60,45,225]],p:[[0,30,225,95],[30,60,95,115],[60,85,115,165],[150,175,165,215],[200,220,215,225]]}[ty];let y=225;if(sq)for(const [a,b,y0,y1] of sq){if(t>=a)y=t>=b?y1:y0+(y1-y0)*(t-a)/(b-a)}return y}
+function mview(){const g=$('mv').getContext('2d');g.clearRect(0,0,800,270);FR++;
+if(EV&&FR-EV.t0>(EV.ty=='p'?210:150))EV=null;const t=EV?FR-EV.t0:999,ty=EV?EV.ty:'';
+const ci=EV?`rgb(${rgb(EV.li)})`:'',co=EV?`rgb(${rgb(EV.lo)})`:'';
+let amp=1.2,gl=0;
+if(ty=='f'||ty=='h'||ty=='p'){gl=t<60?1:Math.max(0,1-(t-60)/25);if(t>30&&t<100)amp=ty=='h'?7:3}
+else if(ty=='r'||ty=='m'||ty=='n'){gl=t<50?.3:0;if(ty=='m'&&t>30)amp=1.2+7*Math.max(0,1-(t-30)/110)}
+const Q=GEO.at.map((a,i)=>{let dx,dy;if(ty=='m'&&t>30){const rx=a[0]-190,ry=a[1]-135,rl=Math.hypot(rx,ry)||1,s=amp*Math.sin(FR*.35);dx=rx/rl*s;dy=ry/rl*s}else{dx=Math.sin(FR*.25+i*1.7)*amp*.5;dy=Math.cos(FR*.31+i*1.3)*amp*.5}return[a[0]+dx,a[1]+dy,a[2]]});
+if(gl>0){g.lineCap='round';g.lineWidth=18;g.strokeStyle=ci.replace('rgb','rgba').replace(')',`,${.45*gl})`);for(const b of GEO.bd)if(b[2]){g.beginPath();g.moveTo(Q[b[0]][0],Q[b[0]][1]);g.lineTo(Q[b[1]][0],Q[b[1]][1]);g.stroke()}}
+g.lineWidth=2;g.strokeStyle='#cfe0ff';
+for(const b of GEO.bd){const p=Q[b[0]],q=Q[b[1]];g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();if(b[2]){const L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,nx=-(q[1]-p[1])/L*5,ny=(q[0]-p[0])/L*5;g.lineWidth=1;g.beginPath();g.moveTo(p[0]+nx,p[1]+ny);g.lineTo(q[0]+nx,q[1]+ny);g.stroke();g.lineWidth=2}}
+g.font='12px system-ui';for(const a of Q){g.fillStyle=a[2]=='O'?'#ff6b6b':a[2]=='N'?'#6cb4ff':a[2]=='S'?'#ffd43b':a[2]=='H'?'#e6eaf6':'#9fb0e0';g.beginPath();g.arc(a[0],a[1],a[2]=='H'?4:5,0,6.3);g.fill();if(a[2]!='C'){g.fillStyle='#fff';g.fillText(a[2],a[0]+7,a[1]-6)}}
+if(EV&&t<30)wv(g,10,135,10+t/30*150,135,ci);
+if(EV&&ty!='h'){const so=ty=='f'?60:ty=='p'?150:30;if(t>=so&&t<so+50)wv(g,290,135,290+(t-so)/50*90,135,co)}
+g.strokeStyle='#3a4468';g.lineWidth=1;g.beginPath();g.moveTo(400,10);g.lineTo(400,225);g.stroke();
+g.fillStyle='#9fb0e0';g.fillText('Molekul '+m.n,10,18);g.fillText('Tingkat energi',420,18);
+const lv=(y,c,d)=>{g.strokeStyle=c;g.lineWidth=d?1.5:2;g.setLineDash(d?[5,4]:[]);g.beginPath();g.moveTo(450,y);g.lineTo(745,y);g.stroke();g.setLineDash([])};
+lv(225,'#fff');lv(215,'#667');lv(205,'#667');lv(115,'#fff');lv(105,'#667');lv(95,'#667');lv(45,'#9fb0e0',1);lv(165,'#ff9a62');
+g.fillStyle='#9fb0e0';g.fillText('S₀',425,229);g.fillText('S₁',425,119);g.fillText('T₁',425,169);g.fillText('virtual',410,49);g.fillText('v=0',750,229);g.fillText('v=1',750,219);g.fillText('v=2',750,209);
+if(EV){const A2={f:[[0,30,225,95,ci],[60,85,115,215,co]],h:[[0,30,225,95,ci]],r:[[0,30,225,45,ci],[30,60,45,225,ci]],m:[[0,30,225,45,ci],[30,60,45,215,co]],n:[[0,30,215,45,ci],[30,60,45,225,co]],p:[[0,30,225,95,ci],[60,85,115,165,'#ff9a62'],[150,175,165,215,co]]}[ty];A2.forEach((a,i)=>{if(t>=a[0]&&t<a[1]+15){const f=Math.min(1,(t-a[0])/(a[1]-a[0]));wv(g,i?690:520,a[2],i?690:520,a[2]+(a[3]-a[2])*f,a[4])}})}
+const ey=eyy(ty,t);g.fillStyle='rgba(255,230,90,.3)';g.beginPath();g.arc(600,ey,11,0,6.3);g.fill();g.fillStyle='#ffe55a';g.beginPath();g.arc(600,ey,6,0,6.3);g.fill();
+g.fillStyle='#fff';g.font='13px system-ui';
+const cap={f:`Absorpsi ${EV&&EV.li.toFixed(0)} nm → relaksasi vibrasi → fluoresensi ${EV&&EV.lo.toFixed(0)} nm (Stokes shift)`,h:'Absorpsi → energi diubah menjadi getaran/panas (tanpa emisi)',p:'Absorpsi → persilangan antarsistem (ISC) ke triplet T₁ → fosforesensi lambat (terlarang spin)',n:EV?`Anti-Stokes: molekul sudah di v=1, foton keluar ${EV.lo.toFixed(1)} nm (lebih biru dari sumber)`:'',r:'Rayleigh: elektron ke keadaan virtual, foton keluar berenergi sama',m:EV?`Raman: elektron ke keadaan virtual, molekul tertinggal bergetar ${EV.sh} cm⁻¹, foton keluar ${EV.lo.toFixed(1)} nm`:''}[ty]||'Menunggu foton berinteraksi… (atom bergetar termal)';
+g.fillText(cap,10,256)}
+function sig(l){const d=+$('size').value,x4=Math.pow(Math.PI*d/l,4);return 150*(50/d)*x4/(1+x4)}
+function asr(l,s){const a=1e7/l;return Math.pow((a+s)/Math.max(1,a-s),4)*Math.exp(-1.4388*s/T0)}
+function gg(l){const x=Math.PI*+$('size').value/l;return .9*x*x/(1+x*x)}
+function pw(th){const g=gg(BB?550:lam),c=Math.cos(th);if(g>.15)return(1-g*g)/Math.pow(1+g*g-2*g*c,1.5);const p=$('pol').value;return p=='v'?c*c:p=='h'?1:(1+c*c)/2}
+function sdir(p,l){const g=gg(l);let th;if(g>.15){const r=Math.random(),u=(1-g*g)/(1-g+2*g*r),cs=(1+g*g-u*u)/(2*g);th=Math.acos(Math.max(-1,Math.min(1,cs)))*(Math.random()<.5?-1:1)}else{const pl=$('pol').value;do{th=(Math.random()*2-1)*Math.PI;var w=pl=='v'?Math.cos(th)**2:pl=='h'?1:(1+Math.cos(th)**2)/2}while(Math.random()>w)}p.vx=4*Math.cos(th);p.vy=4*Math.sin(th)}
+function plot3(){const g=$('p3').getContext('2d');g.clearRect(0,0,800,200);g.font='11px system-ui';
+const bx=(x,t)=>{g.strokeStyle='#3a4468';g.lineWidth=1;g.strokeRect(x,24,230,140);g.fillStyle='#9fb0e0';g.fillText(t,x,16)};
+bx(20,'Stern–Volmer: F₀/F vs [Q] (mM)');bx(290,'Inner filter: F vs A eksitasi');bx(550,'Pola hamburan');
+g.strokeStyle='#6d86ff';g.lineWidth=2;g.beginPath();g.moveTo(20,164-140/16);g.lineTo(250,24);g.stroke();
+const sv=1+KSV*Qm;g.fillStyle='#ffa94d';g.beginPath();g.arc(20+Qm/100*230,164-sv/16*140,5,0,6.3);g.fill();g.fillStyle='#9fb0e0';g.fillText('F₀/F = '+sv.toFixed(2),30,40);
+g.strokeStyle='#6d86ff';g.beginPath();for(let i=0;i<=60;i++){const a=i/20,v=a*Math.pow(10,-a/2),x=290+a/3*230,y=164-v/.35*140;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+g.strokeStyle='#9fb0e0';g.lineWidth=1;g.setLineDash([4,3]);g.beginPath();g.moveTo(290,164);g.lineTo(290+.35/3*230,24);g.stroke();g.setLineDash([]);
+const a=Math.min(3,A),v=a*Math.pow(10,-a/2);g.fillStyle='#ffa94d';g.beginPath();g.arc(290+a/3*230,164-v/.35*140,5,0,6.3);g.fill();g.fillStyle='#9fb0e0';g.fillText('A = '+A.toFixed(2)+(A>.1?' (tidak linier)':' (linier)'),300,40);g.fillText('putus: ideal; biru: nyata',300,178);
+let mx=0;const pts=[];for(let i=0;i<=120;i++){const th=i/120*2*Math.PI,v=pw(th);pts.push([th,v]);mx=Math.max(mx,v)}
+g.beginPath();pts.forEach(([th,v],i)=>{const r=v/mx*62,x=665+r*Math.cos(th),y=94+r*Math.sin(th);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fillStyle='rgba(109,134,255,.35)';g.fill();g.strokeStyle='#6d86ff';g.lineWidth=2;g.stroke();
+g.fillStyle='#9fb0e0';g.fillText('berkas →',555,98);g.fillText('x = '+(Math.PI*+$('size').value/(BB?550:lam)).toFixed(2)+(gg(BB?550:lam)>.15?' (Mie)':' (Rayleigh)'),600,178)}
+function plot4(){const g=$('p4').getContext('2d');g.clearRect(0,0,800,190);const t0=m.tf||5,n=40,bw=6*t0/n,h=new Array(n).fill(0);for(const t of TF){const i=Math.floor(t/bw);if(i<n)h[i]++}
+let mx=1;h.forEach(v=>mx=Math.max(mx,v));g.strokeStyle='#3a4468';g.lineWidth=1;g.strokeRect(30,10,740,150);const Y=v=>160-Math.log10(1+v)/Math.log10(1+mx)*145;
+g.fillStyle='#4fd6a0';h.forEach((v,i)=>g.fillRect(30+i*740/n+1,Y(v),740/n-2,160-Y(v)));
+const tau=t0/(1+KSV*Qm);g.strokeStyle='#ffa94d';g.lineWidth=2;g.setLineDash([4,3]);g.beginPath();for(let i=0;i<=n;i++){const v=(h[0]||1)*Math.exp(-i*bw/tau);i?g.lineTo(30+i*740/n,Y(v)):g.moveTo(30,Y(v))}g.stroke();g.setLineDash([]);
+g.fillStyle='#9fb0e0';g.font='11px system-ui';g.fillText(m.phi>0?'t = 0–'+(6*t0).toFixed(0)+' ns | garis oranye: eksponensial dengan τ = '+tau.toFixed(2)+' ns':'Sampel ini tidak berfluoresensi.',34,178)}
+function chg(){prm();rst();EV=null;GEO=geo();plot1();plot3();drawSt();info()}
+$('mol').onchange=()=>{const k=$('mol').value;SECRET=null;if(k=='mys'){const ks=Object.keys(M).filter(x=>!['mys','air','poli'].includes(x));SECRET=ks[Math.random()*ks.length|0];M.mys=Object.assign({},M[SECRET],{n:'Sampel tak dikenal',f:'?',note:'Tebak identitasnya dari spektrum absorpsi, emisi, dan pita Raman, lalu pilih jawaban dan tekan Tebak.'});$('gres').textContent=''}
+const mm=M[k],D={antr:356,benz:255,karo:488,poli:300};$('conc').value=mm.c;$('lam').value=(k!='mys'&&mm.lam)||D[k]||532;chg()};
+['lam','conc','len','turb','boost','nconj','temp','qq','size','pol'].forEach(i=>$(i).oninput=chg);
+$('rate').oninput=()=>{};$('src').onchange=()=>{BB=$('src').value=='b';$('lam').disabled=BB;$('log').checked=!BB;document.querySelector('input[name=det][value='+(BB?'f':'s')+']').checked=true;chg()};$('log').onchange=plot2;
+document.querySelectorAll('input[name=det]').forEach(e=>e.onchange=plot2);
+$('pz').onclick=()=>{paused=!paused;$('pz').textContent=paused?'Lanjut':'Jeda'};$('rs').onclick=rst;
+let fr=0;function loop(){if(!paused){step();step()}draw();if(!paused)mview();if(++fr%6==0){plot2();plot4();$('s0').textContent=S.n;$('s1').textContent=S.a;$('s2').textContent=S.r;$('s3').textContent=S.m;$('s4').textContent=S.f;$('s5').textContent=S.n>50?(S.t/S.n*100).toFixed(0)+'%':'–';$('s6').textContent=BB?'–':A.toFixed(2);$('s7').textContent=S.p;$('s8').textContent=S.asn;$('s9').textContent=S.nf>5?(S.tf/S.nf).toFixed(1)+' ns':'–';$('s10').textContent=S.np>3?(S.tp/S.np).toFixed(0)+' ms':'–'}requestAnimationFrame(loop)}
+const CS={
+caf:{m:'caff',lam:273,src:'b',det:'f',tx:'<b>Kadar kafein.</b> Kafein menyerap kuat di ≈273 nm tetapi hampir tidak berfluoresensi, sehingga ditentukan dengan UV-Vis. Dengan sumber broadband dan detektor depan, cari lembah di 273 nm. Lalu pakai laser 273 nm dan ubah konsentrasi: A = ε·l·c dengan ε ≈ 9700. Minuman energi (≈ 0,3 g/L ≈ 1,5 mM) perlu diencerkan 20–50× agar A < 1.'},
+alc:{m:'meoh',lam:785,src:'l',det:'b',c:3,tx:'<b>Miras oplosan.</b> Dengan laser 785 nm dan detektor 180°, bandingkan Metanol dan Etanol. Metanol punya pita 1035 cm⁻¹ (≈ 855 nm); etanol punya 884 cm⁻¹ (≈ 845 nm) dan 1050/1095 cm⁻¹. Ganti sampel bolak-balik dan lihat posisi puncak Stokes pada histogram.'},
+pill:{m:'para',lam:785,src:'l',det:'b',c:3,tx:'<b>Obat palsu.</b> Tablet asli mengandung parasetamol: pita 1612 dan 1648 cm⁻¹ (cincin aromatik dan C=O amida). Tablet palsu hanya berisi pengisi seperti Laktosa (1127, 1461 cm⁻¹). Bandingkan kedua sampel pada detektor 180°; Raman tidak perlu melarutkan tablet.'},
+money:{m:'tinta',lam:365,src:'l',det:'s',tx:'<b>Uang palsu.</b> Di bawah UV 365 nm, tinta pengaman asli berpendar merah-oranye ≈615 nm, sedangkan kertas biasa mengandung pencerah optik yang berpendar biru ≈435 nm. Bandingkan Tinta pengaman UV dan Pencerah optik pada detektor 90°.'},
+dye:{m:'rhob',lam:530,src:'l',det:'s',tx:'<b>Pewarna ilegal.</b> Rhodamin B (dilarang) menyerap ≈554 nm dan berpendar kuat ≈578 nm. Allura red (aman) menyerap tetapi tidak berpendar, dan Metanil yellow menyerap ≈435 nm tanpa berpendar. Bandingkan ketiganya: pindai absorpsi dengan broadband, lalu periksa fluoresensi pada 90°.'},
+oil:{m:'chlo',lam:405,src:'l',det:'s',tx:'<b>Keaslian minyak zaitun.</b> Klorofil berpendar merah ≈675 nm saat dieksitasi 405 nm. Turunkan konsentrasi untuk meniru minyak yang diencerkan dengan minyak murah: sinyal 675 nm mengecil. Bandingkan dengan Kurkumin atau Riboflavin untuk melihat pendar pigmen lain.'},
+pah:{m:'pyr',lam:335,src:'l',det:'s',tx:'<b>Pencemaran minyak.</b> Piren (PAH) berpendar biru ≈375 nm dengan τ panjang, sehingga oksigen sangat memadamkannya. Naikkan [Q] untuk meniru oksigen terlarut dan lihat F₀/F serta pemendekan peluruhan.'},
+tonic:{m:'quin',lam:350,src:'l',det:'s',tx:'<b>Kuinin dan kuenching.</b> Tonic water berpendar biru di bawah UV. Tambahkan [Q] (misalnya ion klorida) dan catat F₀/F pada plot Stern–Volmer: garis lurus menandakan kuenching dinamis.'},
+mys:{m:'mys',src:'b',det:'f',tx:'<b>Sampel tak dikenal.</b> Identitas disembunyikan. Pakai broadband (lembah absorpsi), laser (fluoresensi, Raman), dan baca λmaks, emisi, serta pita Raman pada panel info. Pilih tebakan, lalu tekan Tebak.'}};
+$('case').onchange=()=>{const c=CS[$('case').value];if(!c)return;$('mol').value=c.m;$('mol').onchange();if(c.lam&&c.m!='mys')$('lam').value=c.lam;if(c.c!=null)$('conc').value=c.c;$('qq').value=0;$('turb').value=0;$('temp').value=300;$('src').value=c.src;$('src').onchange();document.querySelector('input[name=det][value='+c.det+']').checked=true;$('caseinfo').innerHTML=c.tx;chg()};
+Object.keys(M).filter(x=>x!='mys').forEach(k=>$('guess').add(new Option(M[k].n,k)));
+$('gb').onclick=()=>{const g=$('guess').value;$('gres').textContent=SECRET?(g==SECRET?' Benar! Sampelnya '+M[SECRET].n+'.':' Belum tepat, bukan '+M[g].n+'.'):' Pilih Sampel tak dikenal dulu.'};
+$('conc').value=M.fluo.c;chg();loop();
+
+const views=['bench','analysis','book'];
+function showView(id){
+ for(const key of views) $(key).hidden=key!==id;
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+$('pz').addEventListener('click',()=>{$('state').textContent=paused?'Ⅱ Akuisisi dijeda':'● Akuisisi aktif'});
+$('lesson').onclick=()=>{
+ $('case').value='caf';$('case').onchange();$('src').value='l';$('src').onchange();
+ document.querySelector('[name=det][value=f]').checked=true;$('conc').value=1.5;$('len').value=1;chg();
+ $('caseinfo').textContent='Kafein · 273 nm. Rekam kondisi awal, lalu gandakan tebal kuvet. Bandingkan A teori dan transmisi di Jurnal.';
+ window.scrollTo(0,0);
+};
+const rows=[];
+$('record').onclick=()=>{
+ const detector=document.querySelector('[name=det]:checked').value;
+ const count=H[detector].reduce((a,b)=>a+b,0);
+ const sample=$('mol').selectedOptions[0].textContent;
+ const row=[sample,BB?'Broadband':'Laser',BB?'':lam,c,L,detector,S.n,count,BB?'':A,S.n?100*S.t/S.n:'',$('qq').value,$('temp').value,$('note').value];
+ rows.push(row);const entry=document.createElement('div');entry.className='entry';
+ const title=document.createElement('b');title.textContent=rows.length+'. '+sample+' · '+(BB?'Broadband':lam+' nm')+' · '+L+' cm';
+ entry.append(title,document.createTextNode(c.toFixed(2)+' µM · A teori '+(BB?'—':A.toFixed(3))+' · '+count+' hitungan detektor '+({f:'0°',s:'90°',b:'180°'}[detector])+' dari '+S.n+' foton datang. '+row.at(-1)));
+ if(rows.length===1)$('entries').textContent='';$('entries').prepend(entry);$('csv').disabled=false;$('note').value='';
+};
+$('csv').onclick=()=>{
+ const data=[['sampel','sumber','laser_nm','konsentrasi_uM','kuvet_cm','detektor_f_s_b','foton_datang','hitungan_detektor','A_teori','T_terukur_persen','quencher_mM','suhu_K','catatan'],...rows];
+ const csv=data.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));a.download='jurnal-spektroskopi.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+
+const stats=document.querySelector('.metrics .st');
+const extra=document.createElement('details');extra.innerHTML='<summary>Semua hitungan</summary><div class="st"></div>';
+stats.after(extra);
+for(const item of [...stats.children]){if(!item.querySelector('#s0,#s1,#s5,#s6'))extra.lastElementChild.append(item)}
+const scale=document.createElement('div');scale.className='rulergroup';scale.innerHTML='<div class="ruler"><i></i></div><div class="ticks"><span>250 nm</span><span>900 nm</span></div>';
+$('lam').parentElement.after(scale);
+function updateScale(){scale.style.setProperty('--pos',(100*(lam-250)/650)+'%');scale.querySelector('i').hidden=BB}
+const previousChange=chg;chg=function(){previousChange();updateScale()};$('lam').addEventListener('input',updateScale);updateScale();
+document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
+const id=button.dataset.view;
+document.querySelector('.intro h1').innerHTML={bench:'Spektroskopi <em>optik</em>',analysis:'Analisis <em>spektrum</em>',book:'Jurnal <em>pengukuran</em>'}[id];
+document.querySelector('.intro p').textContent={bench:'Telusuri perjalanan foton dari sumber cahaya hingga detektor.',analysis:'Bandingkan spektrum model dengan foton yang ditangkap detektor.',book:'Bandingkan kondisi kuvet dan hasil akuisisi antarpercobaan.'}[id]
+}));
+
+const desk=document.querySelector('.layout'), focusDesk=$('focusDesk');
+function setDeskFocus(on){
+ desk.classList.toggle('isFocus',on);focusDesk.setAttribute('aria-pressed',String(on));
+ focusDesk.textContent=on?'Kembali':'Perbesar';document.querySelector('.intro').hidden=on;
+ if(on)desk.scrollIntoView({block:'start'});
+}
+focusDesk.onclick=()=>setDeskFocus(!desk.classList.contains('isFocus'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&desk.classList.contains('isFocus'))setDeskFocus(false)});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setDeskFocus(false)));
+const graphList=[
+ ['p2','Detektor'],['p1','Profil spektral'],['mv','Transisi molekul'],
+ ['p3','Hamburan & kuenching'],['p4','Peluruhan'],['st','Struktur sampel']
+];
+const plotArea=$('plots'), frame=document.createElement('div'), graphNav=document.createElement('div');
+frame.className='analysisGrid';plotArea.before(frame);graphNav.className='analysisNav';graphNav.setAttribute('role','group');graphNav.setAttribute('aria-label','Pilihan analisis');frame.append(graphNav,plotArea);
+function openGraph(id){for(const [key] of graphList){$(key).closest('article').hidden=key!==id;document.getElementById('show-'+key).setAttribute('aria-pressed',String(key===id))}}
+for(const [key,label] of graphList){
+ const b=document.createElement('button');b.id='show-'+key;b.textContent=label;b.onclick=()=>openGraph(key);graphNav.append(b);
+}
+openGraph('p2');
+function renderOptics(){
+ const el=$('opticalArt'), w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
+ const d=Math.min(window.devicePixelRatio||1,2);el.width=Math.round(w*d);el.height=Math.round(h*d);
+ const g=el.getContext('2d');g.scale(d,d);g.fillStyle='#171b24';g.fillRect(0,0,w,h);
+ const cx=w*.84,cy=h*.56,r=Math.min(h*.85,w*.21);
+ g.save();g.translate(cx,cy);g.rotate(-.25);
+ // Oblique elliptical rims suggest the layered surfaces of an optical lens.
+ for(let i=0;i<150;i++){
+  const t=i/149;
+  const rim=g.createLinearGradient(-r,-r,r,r);
+  rim.addColorStop(0,'rgba(134,155,207,.025)');rim.addColorStop(.35,'rgba(167,196,218,.16)');
+  rim.addColorStop(.53,'rgba(233,216,229,.48)');rim.addColorStop(.59,'rgba(143,151,222,.14)');rim.addColorStop(1,'rgba(64,110,122,.06)');
+  g.strokeStyle=rim;g.lineWidth=.75;g.beginPath();g.ellipse((t-.5)*r*1.46,0,r*(.35+.1*Math.sin(t*Math.PI)),r*(.8+.19*Math.sin(t*Math.PI)),0,0,2*Math.PI);g.stroke();
+ }
+ g.restore();
+ const fade=g.createLinearGradient(0,0,w,0);fade.addColorStop(0,'#171b24');fade.addColorStop(.39,'rgba(23,27,36,.96)');fade.addColorStop(.8,'rgba(23,27,36,0)');g.fillStyle=fade;g.fillRect(0,0,w,h);
+}
+new ResizeObserver(renderOptics).observe(document.querySelector('.intro'));renderOptics();
+// SCIENTIFIC WORKSPACE
+const quant=document.createElement('section');quant.id='quant';quant.hidden=true;
+quant.innerHTML=`<div class="qbar"><label>Dataset<select id="dataset"><option value="abs">Absorbansi · model</option><option value="trans">Transmisi · model</option><option value="emit">Fluoresensi · model relatif</option><option value="ram">Raman · hitungan foton</option><option value="decay">Peluruhan · foton</option><option value="beer">Kalibrasi Beer–Lambert · notebook</option><option value="sv">Stern–Volmer · model</option></select></label><label>Sumbu spektral<select id="coordinate"><option value="nm">Panjang gelombang / nm</option><option value="wn">Bilangan gelombang / cm⁻¹</option><option value="shift">Pergeseran Raman / cm⁻¹</option></select></label><button id="refreshQ">Perbarui data</button><button id="resetQ">Reset tampilan</button></div><div class="qbar"><button id="peaksQ">Deteksi puncak</button><label>Ambang relatif<input id="thresholdQ" type="number" min="1" max="99" value="15"> %</label><button id="fitQ">Fit dataset</button><button id="svgQ">SVG</button><button id="pngQ">PNG</button><button id="dataQ">CSV data</button></div><p id="datasetNote"></p><div class="svgWrap"><svg id="scientific" viewBox="0 0 1000 430" tabindex="0" role="img" aria-label="Grafik ilmiah. Roda untuk zoom, seret untuk pan. Klik untuk penanda A dan B."></svg></div><output id="qCursor" aria-live="polite">Klik dua titik untuk mengukur A dan B. Roda untuk zoom, seret untuk pan.</output><p id="fitResult"></p><div id="peakTable"></div><details><summary>Model dan batas interpretasi</summary><p>Spektrum absorpsi memakai pita Gaussian. Fluoresensi memakai bentuk Gaussian dan faktor inner filter sederhana. Hamburan partikel memakai pendekatan pengajaran, bukan solusi Mie penuh. Raman diperkuat untuk visualisasi. Foton dihitung melalui simulasi Monte Carlo. Lebar bin asli detektor 1 nm membatasi pembacaan Raman. Fit Gaussian memakai estimasi momen spektral dengan baseline nol.</p></details>`;
+document.querySelector('main').append(quant);
+const nav=document.querySelector('header nav');nav.innerHTML='<button data-work="bench">Experiment</button><button data-work="analysis">Spectrum</button><button data-work="quant">Analysis</button><button data-work="book">Notebook</button>';
+function workspace(id){for(const key of ['bench','analysis','quant','book'])$(key).hidden=key!==id;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.work===id)));if(id==='quant')refreshQuant()}
+nav.querySelectorAll('button').forEach(b=>b.onclick=()=>workspace(b.dataset.work));workspace('bench');
+document.querySelector('.brand').textContent='OPTICAL SPECTROSCOPY LAB';
+document.querySelector('.intro').style.display='none';
+document.querySelector('#book article p').textContent='Catatan, spektrum dan parameter disimpan pada browser ini. Ekspor CSV untuk membawa data ke perangkat lain.';
+// Group original instrument controls.
+const inspector=document.querySelector('.layout aside');inspector.querySelector('h2').remove();
+inspector.insertAdjacentHTML('afterbegin','<h2>Instrumen</h2><div id="sampleControls"><h3>Sampel</h3></div><div id="sourceControls"><h3>Sumber</h3></div><div id="detectorControls"><h3>Detektor</h3></div><details id="advControls"><summary>Lanjutan</summary></details>');
+for(const id of ['mol','nconj','conc','len','temp','qq','turb','size'])$('sampleControls').append($(id).closest('label'));
+for(const id of ['src','lam','rate','pol'])$('sourceControls').append($(id).closest('label'));
+$('advControls').append($('boost').closest('label'));
+$('detectorControls').append(document.querySelector('[name=det]').closest('.rd'));
+$('primary').remove();$('advanced').parentElement.remove();
+for(const id of ['lam','len','temp','qq','size']){
+ const range=$(id), number=document.createElement('input');number.type='number';number.min=range.min;number.max=range.max;number.step=range.step||1;number.value=range.value;number.setAttribute('aria-label',range.closest('label').textContent.trim());range.after(number);
+ number.onchange=()=>{if(!number.checkValidity())return;range.value=number.value;range.dispatchEvent(new Event('input'))};range.addEventListener('input',()=>number.value=range.value);
+}
+// ACQUISITION
+const acquisition=document.createElement('div');acquisition.className='qbar';acquisition.innerHTML='<label>Integrasi / s<input id="integration" type="number" min="1" max="300" value="10"></label><button id="startAcq">Mulai akuisisi baru</button><progress id="acqProgress" max="1" value="0"></progress><span id="acqStatus">Siap</span>';
+document.querySelector('.toolbar').after(acquisition);
+let elapsedAcq=0,lastAcq=performance.now(),finiteAcq=false;
+$('startAcq').onclick=()=>{rst();elapsedAcq=0;lastAcq=performance.now();finiteAcq=true;paused=false;$('pz').textContent='Jeda'};
+function acquisitionTick(now){const dt=Math.min((now-lastAcq)/1000,.2);lastAcq=now;if(finiteAcq&&!paused){elapsedAcq+=dt;const duration=Math.max(1,Math.min(300,+$('integration').value||10));$('acqProgress').value=Math.min(1,elapsedAcq/duration);if(elapsedAcq>=duration){paused=true;finiteAcq=false;$('pz').textContent='Lanjut';$('acqStatus').textContent='Selesai'}}$('state').textContent=paused?'Ⅱ Dijeda':'● Akuisisi simulasi';if(finiteAcq)$('acqStatus').textContent=elapsedAcq.toFixed(1)+' s';requestAnimationFrame(acquisitionTick)}requestAnimationFrame(acquisitionTick);
+const resetModel=chg;chg=function(){resetModel();finiteAcq=false;elapsedAcq=0;$('acqProgress').value=0;$('acqStatus').textContent='Parameter berubah · hitungan direset'};
+$('rs').addEventListener('click',()=>{elapsedAcq=0;$('acqProgress').value=0});
+// NOTEBOOK
+let notebook=[];try{notebook=JSON.parse(localStorage.getItem('optika-notebook-v1')||'[]');if(!Array.isArray(notebook))notebook=[]}catch{}
+function persistBook(){try{localStorage.setItem('optika-notebook-v1',JSON.stringify(notebook))}catch{$('entries').append(' Penyimpanan browser penuh. Ekspor CSV sebelum menutup.');}}
+function renderBook(){
+ $('entries').textContent=notebook.length?'':'Belum ada pengukuran.';$('csv').disabled=!notebook.length;
+ notebook.forEach((r,index)=>{const div=document.createElement('div');div.className='entry';const b=document.createElement('b');b.textContent=r.time+' · '+r.sample;const text=document.createElement('p');text.textContent=r.laser+' nm · '+r.c+' µM · '+r.path+' cm · A model '+r.abs.toFixed(3)+' · '+r.n+' foton · '+r.note;const del=document.createElement('button');del.textContent='Hapus';del.onclick=()=>{notebook.splice(index,1);persistBook();renderBook()};div.append(b,text,del);$('entries').prepend(div)});
+}
+$('record').onclick=()=>{notebook.push({time:new Date().toLocaleString('id-ID'),sample:$('mol').selectedOptions[0].textContent,laser:lam,broadband:BB,c,path:L,temp:T0,q:Qm,det:detKey(),abs:A,trans:S.n?S.t/S.n:null,n:S.n,binWidth:1,bins:[...H[detKey()]],integration:elapsedAcq,note:$('note').value});$('note').value='';persistBook();renderBook()};
+function download(name,type,content){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function csvText(data){return data.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
+$('csv').onclick=()=>{const data=[['timestamp','sample','laser_nm','broadband','c_uM','path_cm','temperature_K','quencher_mM','detector','A_model','T_estimate','photons','time_s','note','bin_start_nm','bin_count']];for(const r of notebook)r.bins.slice(0,650/(r.binWidth||5)).forEach((v,i)=>data.push([r.time,r.sample,r.laser,r.broadband,r.c,r.path,r.temp,r.q,r.det,r.abs,r.trans,r.n,r.integration,r.note,250+(r.binWidth||5)*i,v]));download('notebook.csv','text/csv',csvText(data))};renderBook();
+// DATA AND VECTOR PLOT ENGINE
+let qData=[],qFit=[],qResidual=[],qPeaks=[],qDomain=null,qMarks=[],qDrag=null;
+const format=v=>Math.abs(v)<.001&&v!==0?v.toExponential(2):Number(v.toPrecision(5)).toString();
+function regression(points){const n=points.length,x=points.reduce((s,p)=>s+p[0],0)/n,y=points.reduce((s,p)=>s+p[1],0)/n;const xx=points.reduce((s,p)=>s+(p[0]-x)**2,0);if(n<2||xx===0)return null;const slope=points.reduce((s,p)=>s+(p[0]-x)*(p[1]-y),0)/xx,intercept=y-slope*x;const ss=points.reduce((s,p)=>s+(p[1]-y)**2,0),err=points.reduce((s,p)=>s+(p[1]-slope*p[0]-intercept)**2,0);return {slope,intercept,r2:ss?1-err/ss:1}}
+function refreshQuant(){
+ const mode=$('dataset').value;const coord=$('coordinate').value;const axis=x=>coord==='wn'?1e7/x:coord==='shift'?ramanShift(lam,x):x;
+ qData=[];qFit=[];qResidual=[];qPeaks=[];qMarks=[];qDomain=null;$('fitResult').textContent='';$('peakTable').textContent='';
+ let xu=coord==='nm'?'λ / nm':coord==='wn'?'ν̃ / cm⁻¹':'Δν̃ / cm⁻¹',yu='';
+ if(mode==='beer'){qData=notebook.filter(r=>!r.broadband&&r.det==='f'&&r.trans>0&&r.trans<1&&r.laser===lam&&r.path===L&&r.sample===$('mol').selectedOptions[0].textContent).map(r=>[r.c,-Math.log10(r.trans)]);xu='Concentration / µM';yu='Photon estimate A'}
+ else if(mode==='decay'){const bw=6*(m.tf||5)/40;qData=Array.from({length:40},(_,i)=>[(i+.5)*bw,TF.filter(t=>t>=i*bw&&t<(i+1)*bw).length]);xu='Time / ns';yu='Photon counts'}
+ else if(mode==='sv'){qData=Array.from({length:101},(_,i)=>[i,1+KSV*i]);xu='[Q] / mM';yu='F₀/F'}
+ else for(let i=0;i<650;i++){const x=250.5+i,a=E(x)*L*c*1e-6;let y=a;
+ if(mode==='trans')y=100*10**(-a);
+ if(mode==='emit')y=m.phi>0?gs(x,m.em[0],m.em[1])*m.phi*(1-10**(-A))*10**(-A/2)/(1+KSV*Qm):0;
+ if(mode==='ram')y=H[detKey()][i];qData.push([axis(x),y])}
+ yu=yu||({abs:'Absorbance A',trans:'Transmittance / %',emit:'Relative fluorescence',ram:'Photon counts'}[mode]);qData.sort((a,b)=>a[0]-b[0]);quant.dataset.xu=xu;quant.dataset.yu=yu;
+ $('datasetNote').textContent=mode==='beer'?'Estimasi foton dari notebook, difilter pada sampel, λ dan tebal kuvet aktif. Hamburan dan foton yang masih dalam perjalanan dapat memberi bias.':mode==='ram'?'Histogram detektor '+detKey()+' · bin asli 1 nm · penguat Raman ×'+$('boost').value:mode==='decay'?'Histogram waktu simulasi · τ model '+((m.tf||5)/(1+KSV*Qm)).toFixed(3)+' ns':'Prediksi model pendidikan · '+(A>2?'A > 2, transmisi sangat kecil dan inner filter dapat dominan.':'A = εℓc; T = 10⁻ᴬ.');
+ renderQuant()
+}
+const svgTag=(tag,attrs,content='')=>'<'+tag+' '+Object.entries(attrs).map(([k,v])=>k+'="'+v+'"').join(' ')+'>'+content+'</'+tag+'>';
+function renderQuant(){
+ const svg=$('scientific');if(!qData.length){svg.innerHTML=svgTag('text',{x:70,y:100,fill:'#9ba4b5'},'Belum ada data yang sesuai. Rekam pengukuran 0° di Notebook.');return}
+ const xs=qData.map(p=>p[0]),ys=[...qData,...qFit].map(p=>p[1]);const full=[Math.min(...xs),Math.max(...xs)];if(full[0]===full[1])full[1]++;
+ const [lo,hi]=qDomain||full;const minY=Math.min(0,...ys),maxY=Math.max(.00001,...ys)*1.1;quant._bounds={lo,hi,minY,maxY};
+ const X=x=>70+(x-lo)/(hi-lo)*900,Y=y=>365-(y-minY)/(maxY-minY)*310;
+ let html='<rect width="1000" height="430" fill="#0d1017"/><defs><clipPath id="clipQ"><rect x="70" y="55" width="900" height="310"/></clipPath></defs>';
+ for(let i=0;i<=10;i++){const x=70+90*i;html+=svgTag('path',{d:'M'+x+' 55V365',stroke:i%2?'#1b202b':'#2d3442'});if(i%2===0)html+=svgTag('text',{x,y:387,fill:'#a6afbe','text-anchor':'middle','font-size':12},format(lo+(hi-lo)*i/10))}
+ for(let i=0;i<=5;i++){const y=365-62*i;html+=svgTag('path',{d:'M70 '+y+'H970',stroke:'#242c39'})+svgTag('text',{x:60,y:y+4,fill:'#a6afbe','text-anchor':'end','font-size':12},format(minY+(maxY-minY)*i/5))}
+ const path=points=>points.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(2)+' '+Y(p[1]).toFixed(2)).join('');
+ html+='<g clip-path="url(#clipQ)">'+svgTag('path',{d:path(qData),fill:'none',stroke:'#63d9ff','stroke-width':1.8});
+ if(qFit.length)html+=svgTag('path',{d:path(qFit),fill:'none',stroke:'#f4f6fa','stroke-dasharray':'6 4','stroke-width':1.6});
+ qMarks.forEach((p,i)=>{html+=svgTag('path',{d:'M'+X(p[0])+' 55V365',stroke:i?'#ffba6a':'#9c8cff'})+svgTag('text',{x:X(p[0])+4,y:80+i*17,fill:'#fff'},i?'B':'A')});
+ qPeaks.forEach(p=>html+=svgTag('text',{x:X(p[0]),y:Y(p[1])-8,fill:'#ffba6a','font-size':11},format(p[0])));
+ html+='</g>'+svgTag('text',{x:70,y:25,fill:'#63d9ff','font-size':13},'Simulation / model — '+$('dataset').selectedOptions[0].textContent)+svgTag('text',{x:680,y:25,fill:'#f4f6fa','font-size':12},qFit.length?'Dashed — fitted model':'')+svgTag('text',{x:520,y:419,fill:'#c2cad8','text-anchor':'middle','font-size':13},quant.dataset.xu)+svgTag('text',{x:15,y:215,fill:'#c2cad8','font-size':12,transform:'rotate(-90 15 215)'},quant.dataset.yu);
+ svg.innerHTML=html
+}
+$('refreshQ').onclick=refreshQuant;$('dataset').onchange=refreshQuant;$('coordinate').onchange=refreshQuant;$('resetQ').onclick=()=>{qDomain=null;renderQuant()};
+$('scientific').onwheel=e=>{e.preventDefault();if(!quant._bounds)return;const {lo,hi}=quant._bounds;const f=e.deltaY>0?1.2:.8,center=(lo+hi)/2;qDomain=[center-(hi-lo)*f/2,center+(hi-lo)*f/2];renderQuant()};
+$('scientific').onpointerdown=e=>{qDrag={x:e.clientX,domain:quant._bounds?[quant._bounds.lo,quant._bounds.hi]:null};e.currentTarget.setPointerCapture(e.pointerId)};
+$('scientific').onpointerup=e=>{if(!qDrag?.domain)return;const dx=e.clientX-qDrag.x,rect=e.currentTarget.getBoundingClientRect(),[lo,hi]=qDrag.domain;if(Math.abs(dx)>5){const d=dx/rect.width*1000/900*(hi-lo);qDomain=[lo-d,hi-d]}else{const x=lo+((e.clientX-rect.left)/rect.width*1000-70)/900*(hi-lo);const p=qData.reduce((best,p)=>Math.abs(p[0]-x)<Math.abs(best[0]-x)?p:best,qData[0]);if(qMarks.length===2)qMarks=[];qMarks.push(p);$('qCursor').textContent=qMarks.map((v,i)=>(i?'B':'A')+' = '+v.map(format).join(', ')).join(' · ')+(qMarks.length===2?' · Δx '+format(qMarks[1][0]-qMarks[0][0])+' · IA/IB '+(qMarks[1][1]?format(qMarks[0][1]/qMarks[1][1]):'—'):'')}qDrag=null;renderQuant()};
+$('peaksQ').onclick=()=>{const top=Math.max(...qData.map(p=>p[1]),0),limit=Math.max(.01,Math.min(.99,+$('thresholdQ').value/100));qPeaks=qData.filter((p,i)=>i>0&&i<qData.length-1&&p[1]>=limit*top&&p[1]>qData[i-1][1]&&p[1]>=qData[i+1][1]);$('peakTable').textContent=qPeaks.map((p,i)=>'Peak '+(i+1)+' · '+format(p[0])+' · '+format(p[1])).join(' | ')||'Tidak ada puncak melewati ambang.';renderQuant()};
+$('fitQ').onclick=()=>{
+ const mode=$('dataset').value;let text='';
+ if(['beer','sv'].includes(mode)){const r=regression(qData);if(!r){$('fitResult').textContent='Perlu dua konsentrasi berbeda dengan data valid.';return}qFit=qData.map(p=>[p[0],r.slope*p[0]+r.intercept]);text='Linear y = ax + b · a '+format(r.slope)+' · b '+format(r.intercept)+' · R² '+format(r.r2)}
+ else if(mode==='decay'){if(TF.length<30){$('fitResult').textContent='Perlu ≥30 foton waktu peluruhan.';return}const tau=TF.reduce((a,b)=>a+b,0)/TF.length,bw=6*(m.tf||5)/40;qFit=qData.map(p=>[p[0],TF.length*(Math.exp(-(p[0]-bw/2)/tau)-Math.exp(-(p[0]+bw/2)/tau))]);text='Eksponensial tunggal · estimasi maximum likelihood τ = '+format(tau)+' ns'}
+ else{const sum=qData.reduce((s,p)=>s+Math.max(0,p[1]),0);if(!sum){$('fitResult').textContent='Sinyal belum cukup.';return}const mu=qData.reduce((s,p)=>s+p[0]*Math.max(0,p[1]),0)/sum,variance=qData.reduce((s,p)=>s+(p[0]-mu)**2*Math.max(0,p[1]),0)/sum;if(!variance)return;const amp=Math.max(...qData.map(p=>p[1]));qFit=qData.map(p=>[p[0],amp*Math.exp(-((p[0]-mu)**2)/(2*variance))]);text='Gaussian · estimasi momen, baseline 0 · pusat '+format(mu)+' · FWHM '+format(2.35482*Math.sqrt(variance))+' · amplitudo '+format(amp)+' · gunakan untuk satu pita terisolasi'}
+ qResidual=qData.map((p,i)=>[p[0],p[1]-qFit[i][1]]);const rms=Math.sqrt(qResidual.reduce((s,p)=>s+p[1]**2,0)/qResidual.length);$('fitResult').textContent=text+' · RMS residual '+format(rms)+' · residual tersedia pada CSV.';renderQuant()
+};
+$('dataQ').onclick=()=>download('spectrum.csv','text/csv',csvText([[quant.dataset.xu,quant.dataset.yu,'fit','residual'],...qData.map((p,i)=>[...p,qFit[i]?.[1],qResidual[i]?.[1]])]));
+function vectorSource(){return new XMLSerializer().serializeToString($('scientific'))}
+$('scientific').setAttribute('xmlns','http://www.w3.org/2000/svg');
+$('svgQ').onclick=()=>download('spectrum.svg','image/svg+xml',vectorSource());
+$('pngQ').onclick=()=>{const img=new Image(),url=URL.createObjectURL(new Blob([vectorSource()],{type:'image/svg+xml'}));img.onload=()=>{const cv=document.createElement('canvas');cv.width=3000;cv.height=1290;cv.getContext('2d').drawImage(img,0,0,3000,1290);URL.revokeObjectURL(url);cv.toBlob(blob=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='spectrum.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)})};img.src=url};
+
+const inspectorTabs=document.createElement('div');inspectorTabs.className='insNav';
+inspector.querySelector('h2').after(inspectorTabs);
+const groups=[['sampleControls','Sampel'],['sourceControls','Sumber'],['detectorControls','Detektor']];
+function inspectGroup(id){for(const [key] of groups){$(key).hidden=key!==id;$('tab-'+key).setAttribute('aria-pressed',String(key===id))}}
+for(const [id,name] of groups){const b=document.createElement('button');b.id='tab-'+id;b.textContent=name;b.onclick=()=>inspectGroup(id);inspectorTabs.append(b)}
+inspectGroup('sampleControls');document.querySelector('.brand').textContent='Optical Spectroscopy Lab';
+const headReading=document.createElement('span');headReading.className='headReading';document.querySelector('header').append(headReading);
+const preview=document.createElement('div');preview.className='spectrumPreview';
+preview.innerHTML='<div class="previewHeading"><span id="previewTitle"></span><button id="inspectSignal">Inspeksi spektrum ↗</button></div><canvas id="miniTrace" aria-label="Histogram foton detektor aktif"></canvas><div class="previewAxis"><span>250 nm</span><span>575 nm</span><span>900 nm</span></div>';
+document.querySelector('.instrument .metrics').after(preview);
+$('inspectSignal').onclick=()=>{workspace('analysis');openGraph('p2')};
+function instrumentReadout(){
+ const key=detKey(),angle={f:'0°',s:'90°',b:'180°'}[key];
+ headReading.textContent=$('mol').selectedOptions[0].textContent+'　·　'+(BB?'Broadband':lam+' nm')+'　·　'+angle;
+ if($('bench').hidden)return;
+ $('previewTitle').textContent='Spektrum detektor '+angle+' · hitungan foton';
+ const cv=$('miniTrace'), w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ const d=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ const bins=H[key],top=Math.max(1,...bins);
+ g.fillStyle='#2a323b';for(let i=0;i<=4;i++)g.fillRect(0,(h-2)*i/4,w,1);
+ g.fillStyle='#88b9c9';bins.forEach((v,i)=>{const height=v/top*(h-7);g.fillRect(i*w/bins.length,h-height-1,Math.max(1,w/bins.length),height)});
+}
+setInterval(instrumentReadout,350);instrumentReadout();
+</script><dialog id="installSheet"><h2>Pasang Optical Lab</h2><p id="installHelp"></p><button id="installClose">Tutup</button></dialog><script>
+const mobileTools=document.createElement('div');mobileTools.className='mobileTools';mobileTools.innerHTML='<output id="offlineReady" aria-live="polite"></output><button id="installApp">Pasang</button>';document.querySelector('header').append(mobileTools);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const installButton=document.getElementById('installApp');installButton.hidden=standalone();let installEvent=null;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEvent=event});
+window.addEventListener('appinstalled',()=>{installEvent=null;installButton.hidden=true});
+installButton.onclick=async()=>{if(installEvent){const ev=installEvent;installEvent=null;await ev.prompt();await ev.userChoice;return}
+document.getElementById('installHelp').textContent=location.protocol==='file:'?'Buka aplikasi dari alamat HTTPS untuk pemasangan dan penggunaan offline.':'Pada iPhone, buka di Safari, pilih Bagikan lalu Tambah ke Layar Utama. Pada Android, buka menu browser lalu pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia.';
+document.getElementById('installSheet').showModal()};
+document.getElementById('installClose').onclick=()=>document.getElementById('installSheet').close();
+if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{document.getElementById('offlineReady').textContent='Siap offline'}).catch(()=>{document.getElementById('offlineReady').textContent='Online saja'})}
+document.querySelector('header nav').addEventListener('click',()=>{if(matchMedia('(max-width:800px)').matches)window.scrollTo(0,0)});
+</script><script>
+const mobileQuery=matchMedia('(max-width:800px)');
+const phoneTitles={bench:'Eksperimen',analysis:'Spektrum',quant:'Analisis',book:'Notebook'};
+const paths={bench:'M3 16h18M5 12h3m1-6h6v8H9zM16 11h4',analysis:'M3 18h18M3 14h4l3-8 3 10 3-6h5',quant:'M4 3v17h17M7 15l4-4 3 1 6-7',book:'M5 3h13a2 2 0 012 2v16H6a2 2 0 01-2-2V5a2 2 0 012-2zM8 4v16M11 8h6m-6 4h6'};
+for(const button of nav.querySelectorAll('button')){const glyph=document.createElementNS('http://www.w3.org/2000/svg','svg');glyph.setAttribute('viewBox','0 0 24 24');glyph.setAttribute('aria-hidden','true');glyph.setAttribute('class','tabGlyph');glyph.innerHTML='<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="'+paths[button.dataset.work]+'"/>';button.prepend(glyph)}
+const phoneIntro=document.createElement('div');phoneIntro.className='phoneIntro';phoneIntro.innerHTML='<div><h1>Eksperimen</h1><output></output></div><button class="phoneAdjust" aria-haspopup="dialog">Atur instrumen</button>';document.querySelector('main').prepend(phoneIntro);
+const sheet=document.createElement('dialog');sheet.id='phoneSheet';sheet.setAttribute('aria-labelledby','sheetName');sheet.innerHTML='<div class="sheetTop"><strong id="sheetName">Pengaturan instrumen</strong><button>Selesai</button></div>';document.body.append(sheet);
+const dock=document.createComment('inspector');inspector.before(dock);
+function closeSheet(){if(sheet.open)sheet.close()}
+phoneIntro.querySelector('button').onclick=()=>{sheet.append(inspector);sheet.showModal();sheet.scrollTop=0};
+sheet.querySelector('button').onclick=closeSheet;sheet.addEventListener('close',()=>dock.after(inspector));
+sheet.addEventListener('click',e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)closeSheet()});
+mobileQuery.addEventListener('change',e=>{if(!e.matches)closeSheet()});
+function phoneContext(){if(!mobileQuery.matches)return;const key=nav.querySelector('[aria-pressed=true]').dataset.work;phoneIntro.querySelector('h1').textContent=phoneTitles[key];phoneIntro.querySelector('output').textContent=headReading.textContent.trim();phoneIntro.querySelector('button').style.display=key==='bench'?'':'none'}
+nav.addEventListener('click',phoneContext);setInterval(phoneContext,500);phoneContext();
+</script><script>
+const symbols={
+ sample:'M7 3h10M9 3v7l-5 8a2 2 0 002 3h12a2 2 0 002-3l-5-8V3M7 15h10',
+ source:'M3 9h8v6H3zM11 10l3 1v2l-3 1M16 12h5M16 9l4-2m-4 8 4 2',
+ detector:'M4 7h4v10H4zM11 6v12m3-10v8m3-6v4m3-3v2',
+ adjust:'M3 6h6m4 0h8M3 12h11m4 0h3M3 18h2m4 0h12M9 4v4m5 2v4m-9 2v4',
+ molecule:'M6 7l6-3 6 3v8l-6 4-6-4zM9 8l3-1m3 2v4m-6 1 3 2M18 7l3-2',
+ levels:'M3 18h8m2-11h8M3 14h7m3-3h8M8 17l7-10m-4 0h4v4'
+};
+function instrumentIcon(key){return '<svg class="instrumentIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[key]+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+const phoneAdjust=phoneIntro.querySelector('button');
+phoneAdjust.insertAdjacentHTML('afterbegin',instrumentIcon('adjust'));
+groups.forEach(([id],i)=>$('tab-'+id).insertAdjacentHTML('afterbegin',instrumentIcon(['sample','source','detector'][i])));
+const sampleLinks=document.createElement('div');sampleLinks.className='sampleLinks';
+sampleLinks.innerHTML='<button data-graph="st">'+instrumentIcon('molecule')+'Struktur sampel</button><button data-graph="mv">'+instrumentIcon('levels')+'Tingkat energi</button>';
+$('sampleControls').append(sampleLinks);
+sampleLinks.onclick=e=>{const button=e.target.closest('[data-graph]');if(!button)return;closeSheet();workspace('analysis');openGraph(button.dataset.graph);phoneContext();window.scrollTo(0,0)};
+const moleculeCanvas=$('st');moleculeCanvas.setAttribute('aria-label','Diagram struktur molekul sederhana untuk sampel aktif');
+const structuralNote=document.createElement('p');structuralNote.className='structureCaption';moleculeCanvas.closest('article').querySelector('h2').after(structuralNote);
+function structureLabel(){structuralNote.textContent='Representasi struktur sederhana · '+$('mol').selectedOptions[0].textContent}
+structureLabel();$('mol').addEventListener('change',structureLabel);$('case').addEventListener('change',structureLabel);sampleLinks.addEventListener('click',structureLabel);
+</script></body></html>
