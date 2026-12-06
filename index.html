@@ -44,7 +44,7 @@ main{padding-inline:12px}.phoneIntro{display:flex;align-items:center;justify-con
 header nav{background:#14171c;box-shadow:0 -1px 0 #31353d;padding-top:4px}header nav button,:root:not([data-theme]) header nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:51px;font:550 10px/1.15 system-ui;color:#a6afba!important;background:transparent!important;box-shadow:none!important}header nav button[aria-pressed=true]{color:#b9e8ff!important}.tabGlyph{display:block;width:21px;height:21px}.layout{background:#14181e;border-color:#343941;border-radius:13px}.layout aside{display:none}.cap{padding:9px 12px}.cap h2{font-size:14px}.instrument .toolbar{order:4}.instrument>.qbar{order:5}.instrument .metrics{order:3}.spectrumPreview{order:2}.instrument .toolbar .rd{justify-content:flex-start}.metrics>.st b{font-size:20px}.metrics>.st{padding-block:10px}.instrument>.qbar progress{flex:1;min-width:48px}.reader .readbar{align-items:center}.reader .readbar select{min-height:42px}.analysisNav{scrollbar-width:none}.analysisNav button{font-size:12px}#phoneSheet{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:650px;max-height:min(70dvh,620px);padding:0 16px calc(12px + env(safe-area-inset-bottom));background:#191d23;color:#edf1f6;border:1px solid #464d58;border-bottom:0;border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}#phoneSheet::backdrop{background:rgba(0,0,0,.4)}#phoneSheet aside{padding:0;border:0;background:transparent}#phoneSheet aside>h2,#phoneSheet h3{display:none}.sheetTop{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#191d23;z-index:2;padding-top:10px}.sheetTop strong{font-size:17px}.sheetTop button{background:transparent!important;color:#b7e0f3!important}.insNav{margin:8px 0 14px;border:0;padding:3px;background:#101318;border-radius:10px}.insNav button[aria-pressed=true],:root:not([data-theme]) .insNav button[aria-pressed=true]{background:#303843;border-radius:7px;box-shadow:none}.insNav button{min-height:40px}#phoneSheet label{margin:13px 0;font-size:13px}#phoneSheet input[type=range]{height:32px}#phoneSheet select{width:100%}#phoneSheet input[type=number]{font-size:16px}.phoneAdjust:active,.tabGlyph:active{opacity:.78}
 }
 .instrumentIcon,.sampleLinks{display:none}.structureCaption{font-size:13px;color:#9da8b6}
-@media(max-width:800px){.instrumentIcon{display:inline-block;width:22px;height:22px;flex:none}.phoneAdjust{display:inline-flex;align-items:center}.sampleLinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.sampleLinks button{display:flex;align-items:center;justify-content:center;gap:6px;background:#252d36;color:#dfebf2;font-size:12px}.insNav button{display:flex;align-items:center;justify-content:center;gap:5px}.insNav .instrumentIcon{width:18px;height:18px}.two canvas#st{width:100%;max-width:520px;margin:auto!important;image-rendering:auto}.analysisNav{position:sticky;top:55px;background:#0c0e12;z-index:2}.analysisNav button[aria-pressed=true]{border-bottom:2px solid #b4dfec}.phoneIntro output{line-height:1.5}.phoneIntro .phoneAdjust{white-space:nowrap}}</style><meta name="theme-color" content="#101318"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Optical Lab"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./apple-ui.css"></head><body><header><div class="brand"><i aria-hidden="true"></i> Optika <span>Laboratorium virtual</span></div><nav aria-label="Ruang kerja"><button data-view="bench" aria-pressed="true">Instrumen</button><button data-view="analysis">Analisis</button><button data-view="book">Jurnal</button></nav></header><main><div class="intro"><canvas id="opticalArt" aria-hidden="true"></canvas><h1>Spektroskopi <em>optik</em></h1><p>Telusuri perjalanan foton dari sumber cahaya hingga detektor.</p></div><section id="bench"><div class="layout"><article class="instrument"><div class="cap"><h2>Meja optik</h2><button id="focusDesk" class="focusBtn" aria-pressed="false">Perbesar</button><span id="state">● Akuisisi aktif</span></div><div id="scene"><canvas id="ex" width="800" height="340"></canvas></div><div class="toolbar"><div class="rd"><label><input type="checkbox" id="log" checked> Skala log</label><button id="pz">Jeda</button><button id="rs">Reset hitungan</button></div></div><div class="metrics">
+@media(max-width:800px){.instrumentIcon{display:inline-block;width:22px;height:22px;flex:none}.phoneAdjust{display:inline-flex;align-items:center}.sampleLinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.sampleLinks button{display:flex;align-items:center;justify-content:center;gap:6px;background:#252d36;color:#dfebf2;font-size:12px}.insNav button{display:flex;align-items:center;justify-content:center;gap:5px}.insNav .instrumentIcon{width:18px;height:18px}.two canvas#st{width:100%;max-width:520px;margin:auto!important;image-rendering:auto}.analysisNav{position:sticky;top:55px;background:#0c0e12;z-index:2}.analysisNav button[aria-pressed=true]{border-bottom:2px solid #b4dfec}.phoneIntro output{line-height:1.5}.phoneIntro .phoneAdjust{white-space:nowrap}}</style><meta name="theme-color" content="#101318"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Optical Lab"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./apple-ui.css"></head><body><header><div class="brand"><i aria-hidden="true"></i> Optika <span>Laboratorium virtual</span></div><nav aria-label="Ruang kerja"><button data-view="bench" aria-pressed="true">Instrumen</button><button data-view="analysis">Analisis</button><button data-view="book">Jurnal</button></nav></header><main><div class="intro"><canvas id="opticalArt" aria-hidden="true"></canvas><h1>Spektroskopi <em>optik</em></h1><p>Telusuri perjalanan foton dari sumber cahaya hingga detektor.</p></div><section id="bench"><div class="layout"><article class="instrument"><div class="cap"><h2>Meja optik</h2><button id="focusDesk" class="focusBtn" aria-pressed="false">Perbesar</button><span id="state">Akuisisi aktif</span></div><div id="scene"><canvas id="ex" width="800" height="340"></canvas></div><div class="toolbar"><div class="rd"><label><input type="checkbox" id="log" checked> Skala log</label><button id="pz">Jeda</button><button id="rs">Reset hitungan</button></div></div><div class="metrics">
 <div class="st"><span>Foton: <b id="s0">0</b></span><span>Diserap: <b id="s1">0</b></span><span>Rayleigh: <b id="s2">0</b></span><span>Raman: <b id="s3">0</b></span><span>Fluoresensi: <b id="s4">0</b></span><span>Fosfor.: <b id="s7">0</b></span><span>Anti-Stokes: <b id="s8">0</b></span><span>τ fluor.: <b id="s9">–</b></span><span>τ fosfor.: <b id="s10">–</b></span><span>%T terukur: <b id="s5">–</b></span><span>A teori: <b id="s6">–</b></span></div>
 
 </div></article><aside><h2>Pengaturan optik</h2><div id="primary"><label>Molekul / sampel<select id="mol">
@@ -163,7 +163,7 @@ if(p.t=='heat'){g.fillStyle=`rgba(255,140,40,${p.life/40})`;g.fillRect(p.x,p.y,3
 if(p.delay>0){g.fillStyle=`rgba(${q},.5)`;g.beginPath();g.arc(p.x,p.y,3+Math.sin(p.delay)*1.5,0,6.3);g.fill();continue}
 g.fillStyle=`rgb(${q})`;g.beginPath();g.arc(p.x,p.y,p.t=='ex'?2.2:2,0,6.3);g.fill()}
 g.fillStyle='#fff';g.fillText(BB?'250–900 nm':'λ '+lam+' nm',12,18)}
-function axes(g,ymax,lab){g.strokeStyle='#3a4468';g.fillStyle='#9fb0e0';g.font='11px system-ui';g.lineWidth=1;
+function axes(g,ymax,lab){g.strokeStyle='rgba(148,163,184,0.16)';g.fillStyle='#94a3b8';g.font='11px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';g.lineWidth=1;
 for(let x=300;x<=900;x+=100){const px=(x-250)/650*760+30;g.beginPath();g.moveTo(px,10);g.lineTo(px,160);g.stroke();g.fillText(x,px-9,176)}
 g.fillText('λ (nm)',760,186);g.fillText(lab,34,22)}
 function plot1(){const g=$('p1').getContext('2d');g.clearRect(0,0,800,190);
@@ -334,7 +334,7 @@ function showView(id){
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
-$('pz').addEventListener('click',()=>{$('state').textContent=paused?'Ⅱ Akuisisi dijeda':'● Akuisisi aktif'});
+$('pz').addEventListener('click',()=>{$('state').textContent=paused?'Dijeda':'Akuisisi aktif';$('state').dataset.paused=String(paused)});
 $('lesson').onclick=()=>{
  $('case').value='caf';$('case').onchange();$('src').value='l';$('src').onchange();
  document.querySelector('[name=det][value=f]').checked=true;$('conc').value=1.5;$('len').value=1;chg();
@@ -437,15 +437,47 @@ const acquisition=document.createElement('div');acquisition.className='qbar';acq
 document.querySelector('.toolbar').after(acquisition);
 let elapsedAcq=0,lastAcq=performance.now(),finiteAcq=false;
 $('startAcq').onclick=()=>{rst();elapsedAcq=0;lastAcq=performance.now();finiteAcq=true;paused=false;$('pz').textContent='Jeda'};
-function acquisitionTick(now){const dt=Math.min((now-lastAcq)/1000,.2);lastAcq=now;if(finiteAcq&&!paused){elapsedAcq+=dt;const duration=Math.max(1,Math.min(300,+$('integration').value||10));$('acqProgress').value=Math.min(1,elapsedAcq/duration);if(elapsedAcq>=duration){paused=true;finiteAcq=false;$('pz').textContent='Lanjut';$('acqStatus').textContent='Selesai'}}$('state').textContent=paused?'Ⅱ Dijeda':'● Akuisisi simulasi';if(finiteAcq)$('acqStatus').textContent=elapsedAcq.toFixed(1)+' s';requestAnimationFrame(acquisitionTick)}requestAnimationFrame(acquisitionTick);
+function acquisitionTick(now){const dt=Math.min((now-lastAcq)/1000,.2);lastAcq=now;if(finiteAcq&&!paused){elapsedAcq+=dt;const duration=Math.max(1,Math.min(300,+$('integration').value||10));$('acqProgress').value=Math.min(1,elapsedAcq/duration);if(elapsedAcq>=duration){paused=true;finiteAcq=false;$('pz').textContent='Lanjut';$('acqStatus').textContent='Selesai'}}$('state').textContent=paused?'Dijeda':'Akuisisi aktif';$('state').dataset.paused=String(paused);if(finiteAcq)$('acqStatus').textContent=elapsedAcq.toFixed(1)+' s';requestAnimationFrame(acquisitionTick)}requestAnimationFrame(acquisitionTick);
 const resetModel=chg;chg=function(){resetModel();finiteAcq=false;elapsedAcq=0;$('acqProgress').value=0;$('acqStatus').textContent='Parameter berubah · hitungan direset'};
 $('rs').addEventListener('click',()=>{elapsedAcq=0;$('acqProgress').value=0});
 // NOTEBOOK
 let notebook=[];try{notebook=JSON.parse(localStorage.getItem('optika-notebook-v1')||'[]');if(!Array.isArray(notebook))notebook=[]}catch{}
 function persistBook(){try{localStorage.setItem('optika-notebook-v1',JSON.stringify(notebook))}catch{$('entries').append(' Penyimpanan browser penuh. Ekspor CSV sebelum menutup.');}}
 function renderBook(){
- $('entries').textContent=notebook.length?'':'Belum ada pengukuran.';$('csv').disabled=!notebook.length;
- notebook.forEach((r,index)=>{const div=document.createElement('div');div.className='entry';const b=document.createElement('b');b.textContent=r.time+' · '+r.sample;const text=document.createElement('p');text.textContent=r.laser+' nm · '+r.c+' µM · '+r.path+' cm · A model '+r.abs.toFixed(3)+' · '+r.n+' foton · '+r.note;const del=document.createElement('button');del.textContent='Hapus';del.onclick=()=>{notebook.splice(index,1);persistBook();renderBook()};div.append(b,text,del);$('entries').prepend(div)});
+ const box=$('entries'),badge=$('bookCountBadge');
+ box.textContent='';$('csv').disabled=!notebook.length;
+ if(badge)badge.textContent=notebook.length+' rekaman tersimpan';
+ if(!notebook.length){
+  const empty=document.createElement('div');empty.className='bookEmptyState';
+  empty.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 4v16M11 8h6M11 12h6M11 16h4"/></svg><strong>Belum ada pengukuran tersimpan</strong><span>Tekan "Catat pengukuran" di atas untuk merekam kondisi instrumen, parameter optik, dan histogram foton aktif.</span>';
+  box.append(empty);return;
+ }
+ const angleMap={f:'0° UV-Vis',s:'90° Fluor.',b:'180° Raman'};
+ notebook.forEach((r,index)=>{
+  const div=document.createElement('div');div.className='entry';
+  const head=document.createElement('div');head.className='entryHead';
+  const tg=document.createElement('div');tg.className='entryTitleGroup';
+  const idx=document.createElement('span');idx.className='entryIndex';idx.textContent='#'+(index+1);
+  const b=document.createElement('b');b.textContent=r.sample;
+  const tm=document.createElement('span');tm.className='entryTime';tm.textContent=r.time;
+  tg.append(idx,b,tm);
+  const del=document.createElement('button');del.className='entryDelete';del.textContent='Hapus';
+  del.onclick=()=>{notebook.splice(index,1);persistBook();renderBook()};
+  head.append(tg,del);
+  const grid=document.createElement('div');grid.className='entryMetrics';
+  const items=[
+   ['Sumber',r.broadband?'Broadband':r.laser+' nm'],
+   ['Konsentrasi',Number(r.c).toPrecision(3)+' µM'],
+   ['Kuvet',r.path+' cm'],
+   ['A model',r.broadband?'—':Number(r.abs).toFixed(3)],
+   ['Detektor',angleMap[r.det]||r.det],
+   ['Foton',String(r.n)]
+  ];
+  items.forEach(([k,v])=>{const cell=document.createElement('div');cell.className='entryMetric';const sp=document.createElement('span');sp.textContent=k;const st=document.createElement('strong');st.textContent=v;cell.append(sp,st);grid.append(cell)});
+  div.append(head,grid);
+  if(r.note&&r.note.trim()){const note=document.createElement('p');note.className='entryNote';note.textContent=r.note.trim();div.append(note)}
+  box.prepend(div);
+ });
 }
 $('record').onclick=()=>{notebook.push({time:new Date().toLocaleString('id-ID'),sample:$('mol').selectedOptions[0].textContent,laser:lam,broadband:BB,c,path:L,temp:T0,q:Qm,det:detKey(),abs:A,trans:S.n?S.t/S.n:null,n:S.n,binWidth:1,bins:[...H[detKey()]],integration:elapsedAcq,note:$('note').value});$('note').value='';persistBook();renderBook()};
 function download(name,type,content){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
@@ -472,26 +504,29 @@ function refreshQuant(){
 }
 const svgTag=(tag,attrs,content='')=>'<'+tag+' '+Object.entries(attrs).map(([k,v])=>k+'="'+v+'"').join(' ')+'>'+content+'</'+tag+'>';
 function renderQuant(){
- const svg=$('scientific');if(!qData.length){svg.innerHTML=svgTag('text',{x:70,y:100,fill:'#9ba4b5'},'Belum ada data yang sesuai. Rekam pengukuran 0° di Notebook.');return}
+ const svg=$('scientific');if(!qData.length){svg.innerHTML='<rect width="1000" height="430" fill="#070a10"/>'+svgTag('text',{x:500,y:215,fill:'#94a3b8','text-anchor':'middle','font-size':14,'font-family':'-apple-system,BlinkMacSystemFont,system-ui,sans-serif'},'Belum ada data yang sesuai. Rekam pengukuran detektor 0° di tab Jurnal terlebih dahulu.');return}
  const xs=qData.map(p=>p[0]),ys=[...qData,...qFit].map(p=>p[1]);const full=[Math.min(...xs),Math.max(...xs)];if(full[0]===full[1])full[1]++;
- const [lo,hi]=qDomain||full;const minY=Math.min(0,...ys),maxY=Math.max(.00001,...ys)*1.1;quant._bounds={lo,hi,minY,maxY};
- const X=x=>70+(x-lo)/(hi-lo)*900,Y=y=>365-(y-minY)/(maxY-minY)*310;
- let html='<rect width="1000" height="430" fill="#0d1017"/><defs><clipPath id="clipQ"><rect x="70" y="55" width="900" height="310"/></clipPath></defs>';
- for(let i=0;i<=10;i++){const x=70+90*i;html+=svgTag('path',{d:'M'+x+' 55V365',stroke:i%2?'#1b202b':'#2d3442'});if(i%2===0)html+=svgTag('text',{x,y:387,fill:'#a6afbe','text-anchor':'middle','font-size':12},format(lo+(hi-lo)*i/10))}
- for(let i=0;i<=5;i++){const y=365-62*i;html+=svgTag('path',{d:'M70 '+y+'H970',stroke:'#242c39'})+svgTag('text',{x:60,y:y+4,fill:'#a6afbe','text-anchor':'end','font-size':12},format(minY+(maxY-minY)*i/5))}
+ const [lo,hi]=qDomain||full;const minY=Math.min(0,...ys),maxY=Math.max(.00001,...ys)*1.12;quant._bounds={lo,hi,minY,maxY};
+ const X=x=>76+(x-lo)/(hi-lo)*894,Y=y=>362-(y-minY)/(maxY-minY)*304;
+ const fontSans='-apple-system,BlinkMacSystemFont,system-ui,sans-serif',fontMono='ui-monospace,SFMono-Regular,Menlo,monospace';
+ let html='<rect width="1000" height="430" fill="#070a10"/><defs><clipPath id="clipQ"><rect x="76" y="58" width="894" height="304"/></clipPath><linearGradient id="areaQ" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5ac8fa" stop-opacity="0.28"/><stop offset="100%" stop-color="#5ac8fa" stop-opacity="0.01"/></linearGradient></defs>';
+ for(let i=0;i<=10;i++){const x=76+89.4*i;html+=svgTag('path',{d:'M'+x.toFixed(1)+' 58V362',stroke:i%2?'rgba(148,163,184,0.07)':'rgba(148,163,184,0.16)'});if(i%2===0)html+=svgTag('text',{x:x.toFixed(1),y:386,fill:'#94a3b8','text-anchor':'middle','font-size':11.5,'font-family':fontMono},format(lo+(hi-lo)*i/10))}
+ for(let i=0;i<=5;i++){const y=362-60.8*i;html+=svgTag('path',{d:'M76 '+y.toFixed(1)+'H970',stroke:i?'rgba(148,163,184,0.12)':'rgba(148,163,184,0.24)'})+svgTag('text',{x:66,y:(y+4).toFixed(1),fill:'#94a3b8','text-anchor':'end','font-size':11.5,'font-family':fontMono},format(minY+(maxY-minY)*i/5))}
  const path=points=>points.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(2)+' '+Y(p[1]).toFixed(2)).join('');
- html+='<g clip-path="url(#clipQ)">'+svgTag('path',{d:path(qData),fill:'none',stroke:'#63d9ff','stroke-width':1.8});
- if(qFit.length)html+=svgTag('path',{d:path(qFit),fill:'none',stroke:'#f4f6fa','stroke-dasharray':'6 4','stroke-width':1.6});
- qMarks.forEach((p,i)=>{html+=svgTag('path',{d:'M'+X(p[0])+' 55V365',stroke:i?'#ffba6a':'#9c8cff'})+svgTag('text',{x:X(p[0])+4,y:80+i*17,fill:'#fff'},i?'B':'A')});
- qPeaks.forEach(p=>html+=svgTag('text',{x:X(p[0]),y:Y(p[1])-8,fill:'#ffba6a','font-size':11},format(p[0])));
- html+='</g>'+svgTag('text',{x:70,y:25,fill:'#63d9ff','font-size':13},'Simulation / model — '+$('dataset').selectedOptions[0].textContent)+svgTag('text',{x:680,y:25,fill:'#f4f6fa','font-size':12},qFit.length?'Dashed — fitted model':'')+svgTag('text',{x:520,y:419,fill:'#c2cad8','text-anchor':'middle','font-size':13},quant.dataset.xu)+svgTag('text',{x:15,y:215,fill:'#c2cad8','font-size':12,transform:'rotate(-90 15 215)'},quant.dataset.yu);
+ const lineD=path(qData);
+ const areaD=lineD+'L'+X(qData[qData.length-1][0]).toFixed(2)+' 362L'+X(qData[0][0]).toFixed(2)+' 362Z';
+ html+='<g clip-path="url(#clipQ)">'+svgTag('path',{d:areaD,fill:'url(#areaQ)'})+svgTag('path',{d:lineD,fill:'none',stroke:'#5ac8fa','stroke-width':2.1,'stroke-linejoin':'round','stroke-linecap':'round'});
+ if(qFit.length)html+=svgTag('path',{d:path(qFit),fill:'none',stroke:'#f8fafc','stroke-dasharray':'6 4','stroke-width':1.8});
+ qMarks.forEach((p,i)=>{const mx=X(p[0]),col=i?'#ff9f0a':'#a78bfa';html+=svgTag('path',{d:'M'+mx.toFixed(1)+' 58V362',stroke:col,'stroke-width':1.4,'stroke-dasharray':'4 3'})+svgTag('rect',{x:(mx+5).toFixed(1),y:66+i*24,width:22,height:18,rx:5,fill:col})+svgTag('text',{x:(mx+16).toFixed(1),y:79+i*24,fill:'#05070b','text-anchor':'middle','font-size':11,'font-weight':700,'font-family':fontMono},i?'B':'A')});
+ qPeaks.forEach(p=>{const px=X(p[0]),py=Y(p[1]);html+=svgTag('circle',{cx:px.toFixed(1),cy:py.toFixed(1),r:3.8,fill:'#ff9f0a',stroke:'#070a10','stroke-width':1.5})+svgTag('text',{x:px.toFixed(1),y:(py-10).toFixed(1),fill:'#fdba74','text-anchor':'middle','font-size':11,'font-weight':600,'font-family':fontMono},format(p[0]))});
+ html+='</g>'+svgTag('text',{x:76,y:30,fill:'#5ac8fa','font-size':13,'font-weight':600,'font-family':fontSans},$('dataset').selectedOptions[0].textContent)+svgTag('text',{x:970,y:30,fill:'#e2e8f0','text-anchor':'end','font-size':12,'font-family':fontSans},qFit.length?'Garis putus-putus — kurva hasil fit':'')+svgTag('text',{x:523,y:416,fill:'#cbd5e1','text-anchor':'middle','font-size':12.5,'font-weight':500,'font-family':fontSans},quant.dataset.xu)+svgTag('text',{x:19,y:210,fill:'#cbd5e1','text-anchor':'middle','font-size':12,'font-weight':500,'font-family':fontSans,transform:'rotate(-90 19 210)'},quant.dataset.yu);
  svg.innerHTML=html
 }
 $('refreshQ').onclick=refreshQuant;$('dataset').onchange=refreshQuant;$('coordinate').onchange=refreshQuant;$('resetQ').onclick=()=>{qDomain=null;renderQuant()};
 $('scientific').onwheel=e=>{e.preventDefault();if(!quant._bounds)return;const {lo,hi}=quant._bounds;const f=e.deltaY>0?1.2:.8,center=(lo+hi)/2;qDomain=[center-(hi-lo)*f/2,center+(hi-lo)*f/2];renderQuant()};
 $('scientific').onpointerdown=e=>{qDrag={x:e.clientX,domain:quant._bounds?[quant._bounds.lo,quant._bounds.hi]:null};e.currentTarget.setPointerCapture(e.pointerId)};
-$('scientific').onpointerup=e=>{if(!qDrag?.domain)return;const dx=e.clientX-qDrag.x,rect=e.currentTarget.getBoundingClientRect(),[lo,hi]=qDrag.domain;if(Math.abs(dx)>5){const d=dx/rect.width*1000/900*(hi-lo);qDomain=[lo-d,hi-d]}else{const x=lo+((e.clientX-rect.left)/rect.width*1000-70)/900*(hi-lo);const p=qData.reduce((best,p)=>Math.abs(p[0]-x)<Math.abs(best[0]-x)?p:best,qData[0]);if(qMarks.length===2)qMarks=[];qMarks.push(p);$('qCursor').textContent=qMarks.map((v,i)=>(i?'B':'A')+' = '+v.map(format).join(', ')).join(' · ')+(qMarks.length===2?' · Δx '+format(qMarks[1][0]-qMarks[0][0])+' · IA/IB '+(qMarks[1][1]?format(qMarks[0][1]/qMarks[1][1]):'—'):'')}qDrag=null;renderQuant()};
-$('peaksQ').onclick=()=>{const top=Math.max(...qData.map(p=>p[1]),0),limit=Math.max(.01,Math.min(.99,+$('thresholdQ').value/100));qPeaks=qData.filter((p,i)=>i>0&&i<qData.length-1&&p[1]>=limit*top&&p[1]>qData[i-1][1]&&p[1]>=qData[i+1][1]);$('peakTable').textContent=qPeaks.map((p,i)=>'Peak '+(i+1)+' · '+format(p[0])+' · '+format(p[1])).join(' | ')||'Tidak ada puncak melewati ambang.';renderQuant()};
+$('scientific').onpointerup=e=>{if(!qDrag?.domain)return;const dx=e.clientX-qDrag.x,rect=e.currentTarget.getBoundingClientRect(),[lo,hi]=qDrag.domain;if(Math.abs(dx)>5){const d=dx/rect.width*1000/894*(hi-lo);qDomain=[lo-d,hi-d]}else{const x=lo+((e.clientX-rect.left)/rect.width*1000-76)/894*(hi-lo);const p=qData.reduce((best,p)=>Math.abs(p[0]-x)<Math.abs(best[0]-x)?p:best,qData[0]);if(qMarks.length===2)qMarks=[];qMarks.push(p);$('qCursor').textContent=qMarks.map((v,i)=>(i?'B':'A')+' = '+v.map(format).join(', ')).join(' · ')+(qMarks.length===2?' · Δx '+format(qMarks[1][0]-qMarks[0][0])+' · IA/IB '+(qMarks[1][1]?format(qMarks[0][1]/qMarks[1][1]):'—'):'')}qDrag=null;renderQuant()};
+$('peaksQ').onclick=()=>{const top=Math.max(...qData.map(p=>p[1]),0),limit=Math.max(.01,Math.min(.99,+$('thresholdQ').value/100));qPeaks=qData.filter((p,i)=>i>0&&i<qData.length-1&&p[1]>=limit*top&&p[1]>qData[i-1][1]&&p[1]>=qData[i+1][1]);const pt=$('peakTable');pt.textContent='';if(!qPeaks.length){const emp=document.createElement('span');emp.className='peakEmpty';emp.textContent='Tidak ada puncak melewati ambang.';pt.append(emp)}else qPeaks.forEach((p,i)=>{const chip=document.createElement('span');chip.className='peakChip';chip.innerHTML='<strong>P'+(i+1)+'</strong><span>'+format(p[0])+'</span><span>· '+format(p[1])+'</span>';pt.append(chip)});renderQuant()};
 $('fitQ').onclick=()=>{
  const mode=$('dataset').value;let text='';
  if(['beer','sv'].includes(mode)){const r=regression(qData);if(!r){$('fitResult').textContent='Perlu dua konsentrasi berbeda dengan data valid.';return}qFit=qData.map(p=>[p[0],r.slope*p[0]+r.intercept]);text='Linear y = ax + b · a '+format(r.slope)+' · b '+format(r.intercept)+' · R² '+format(r.r2)}
@@ -518,15 +553,21 @@ document.querySelector('.instrument .metrics').after(preview);
 $('inspectSignal').onclick=()=>{workspace('analysis');openGraph('p2')};
 function instrumentReadout(){
  const key=detKey(),angle={f:'0°',s:'90°',b:'180°'}[key];
- headReading.textContent=$('mol').selectedOptions[0].textContent+'　·　'+(BB?'Broadband':lam+' nm')+'　·　'+angle;
+ document.documentElement.style.setProperty('--beam-rgb',BB?'90, 200, 250':rgb(lam).join(','));
+ headReading.textContent=$('mol').selectedOptions[0].textContent+' · '+(BB?'Broadband':lam+' nm')+' · '+angle;
+ const snap=$('bookLiveSnapshot');
+ if(snap&&!$('book').hidden){
+  snap.innerHTML='<span class="snapTag"><span>Sampel</span>'+$('mol').selectedOptions[0].textContent+'</span><span class="snapTag"><span>Sumber</span>'+(BB?'Broadband':lam+' nm')+'</span><span class="snapTag"><span>Kons.</span>'+c.toPrecision(3)+' µM</span><span class="snapTag"><span>Kuvet</span>'+L.toFixed(1)+' cm</span><span class="snapTag"><span>A model</span>'+(BB?'—':A.toFixed(3))+'</span><span class="snapTag"><span>Foton</span>'+S.n+'</span>';
+ }
  if($('bench').hidden)return;
  $('previewTitle').textContent='Spektrum detektor '+angle+' · hitungan foton';
  const cv=$('miniTrace'), w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
  const d=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
  const bins=H[key],top=Math.max(1,...bins);
- g.fillStyle='#2a323b';for(let i=0;i<=4;i++)g.fillRect(0,(h-2)*i/4,w,1);
- g.fillStyle='#88b9c9';bins.forEach((v,i)=>{const height=v/top*(h-7);g.fillRect(i*w/bins.length,h-height-1,Math.max(1,w/bins.length),height)});
+ g.fillStyle='rgba(148,163,184,0.12)';for(let i=0;i<=3;i++)g.fillRect(0,(h-2)*i/3,w,1);
+ const grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#7dd3fc');grad.addColorStop(0.55,'#38bdf8');grad.addColorStop(1,'rgba(10,132,255,0.22)');
+ g.fillStyle=grad;bins.forEach((v,i)=>{if(!v)return;const height=Math.max(1.5,v/top*(h-8));g.fillRect(i*w/bins.length,h-height-1,Math.max(1.2,w/bins.length),height)});
 }
 setInterval(instrumentReadout,350);instrumentReadout();
 </script><dialog id="installSheet"><h2>Pasang Optical Lab</h2><p id="installHelp"></p><button id="installClose">Tutup</button></dialog><script>
@@ -544,7 +585,7 @@ if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=
 document.querySelector('header nav').addEventListener('click',()=>{if(matchMedia('(max-width:800px)').matches)window.scrollTo(0,0)});
 </script><script>
 const mobileQuery=matchMedia('(max-width:800px)');
-const phoneTitles={bench:'Eksperimen',analysis:'Spektrum',quant:'Analisis',book:'Notebook'};
+const phoneTitles={bench:'Eksperimen',analysis:'Spektrum',quant:'Analisis',book:'Jurnal'};
 const paths={bench:'M3 16h18M5 12h3m1-6h6v8H9zM16 11h4',analysis:'M3 18h18M3 14h4l3-8 3 10 3-6h5',quant:'M4 3v17h17M7 15l4-4 3 1 6-7',book:'M5 3h13a2 2 0 012 2v16H6a2 2 0 01-2-2V5a2 2 0 012-2zM8 4v16M11 8h6m-6 4h6'};
 for(const button of nav.querySelectorAll('button')){const glyph=document.createElementNS('http://www.w3.org/2000/svg','svg');glyph.setAttribute('viewBox','0 0 24 24');glyph.setAttribute('aria-hidden','true');glyph.setAttribute('class','tabGlyph');glyph.innerHTML='<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="'+paths[button.dataset.work]+'"/>';button.prepend(glyph)}
 const phoneIntro=document.createElement('div');phoneIntro.className='phoneIntro';phoneIntro.innerHTML='<div><h1>Eksperimen</h1><output></output></div><button class="phoneAdjust" aria-haspopup="dialog">Atur instrumen</button>';document.querySelector('main').prepend(phoneIntro);
@@ -578,4 +619,67 @@ const moleculeCanvas=$('st');moleculeCanvas.setAttribute('aria-label','Diagram s
 const structuralNote=document.createElement('p');structuralNote.className='structureCaption';moleculeCanvas.closest('article').querySelector('h2').after(structuralNote);
 function structureLabel(){structuralNote.textContent='Representasi struktur sederhana · '+$('mol').selectedOptions[0].textContent}
 structureLabel();$('mol').addEventListener('change',structureLabel);$('case').addEventListener('change',structureLabel);sampleLinks.addEventListener('click',structureLabel);
+</script><script>
+(function(){
+ const uiSvg=(d,cls='uiIcon')=>'<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+ // 1. Add refined workspace hero headers for Desktop tabs (Spektrum, Analisis, Jurnal)
+ const mkHero=(eyebrow,title,desc,badgeId)=>{
+  const el=document.createElement('div');el.className='workspaceHero';
+  el.innerHTML='<div><div class="workspaceEyebrow">'+eyebrow+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+(badgeId?'<span class="workspaceBadge" id="'+badgeId+'"></span>':'');
+  return el;
+ };
+ $('analysis').prepend(mkHero('Inspeksi Spektral','Spektrum & Fisika Molekul','Bandingkan hasil tangkapan detektor Monte Carlo dengan kurva absorpsi, emisi, transisi molekul, dan peluruhan.'));
+ $('quant').prepend(mkHero('Analisis Kuantitatif','Grafik Ilmiah & Regresi','Gulir untuk zoom, seret untuk pan, dan klik dua titik pada kurva untuk mengukur selisih A–B secara presisi.'));
+ $('book').prepend(mkHero('Log Eksperimen','Jurnal Pengukuran','Rekam parameter optik dan histogram foton untuk perbandingan antarpercobaan atau kalibrasi Beer–Lambert.','bookCountBadge'));
+
+ // 2. Wrap Quantitative Analysis controls & chart inside unified .quantShell and group export buttons
+ const qShell=document.createElement('div');qShell.className='quantShell';
+ const qNodes=[...$('quant').children].filter(n=>!n.classList.contains('workspaceHero'));
+ qNodes.forEach(n=>qShell.append(n));
+ $('quant').append(qShell);
+ const exportGroup=document.createElement('div');exportGroup.className='exportGroup';
+ const dlPath='M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2';
+ ['svgQ','pngQ','dataQ'].forEach(id=>{const b=$(id);if(!b)return;b.insertAdjacentHTML('afterbegin',uiSvg(dlPath));exportGroup.append(b)});
+ qShell.querySelectorAll('.qbar')[1]?.append(exportGroup);
+
+ // 3. Wrap Notebook composer with Live Instrument Snapshot strip
+ const bookArt=$('book').querySelector('article');
+ const composer=document.createElement('div');composer.className='bookComposer';
+ const liveSnap=document.createElement('div');liveSnap.id='bookLiveSnapshot';liveSnap.className='bookLiveSnapshot';
+ const noteLabel=$('note').closest('label'),actions=bookArt.querySelector('.actions');
+ composer.append(liveSnap,noteLabel,actions);
+ $('entries').before(composer);
+ renderBook();
+
+ // 4. Add crisp SF-style icons to Spectrum sidebar navigation (.analysisNav)
+ const specIcons={
+  'show-p2':'M3 18h18M4 15v-3m4 3V8m4 7v-5m4 5V6m4 9v-4',
+  'show-p1':'M3 18h18M4 16c3 0 4-10 7-10s4 10 9 10',
+  'show-mv':'M3 18h8m2-11h8M3 14h7m3-3h8M8 17l7-10m-4 0h4v4',
+  'show-p3':'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1m-8.6 8.6-2.1 2.1m0-12.8 2.1 2.1m8.6 8.6 2.1 2.1',
+  'show-p4':'M4 19h16M5 5c2 9 6 12 14 13',
+  'show-st':'M6 7l6-3 6 3v8l-6 4-6-4zM9 8l3-1m3 2v4m-6 1 3 2'
+ };
+ Object.entries(specIcons).forEach(([id,d])=>{const b=$(id);if(b)b.insertAdjacentHTML('afterbegin',uiSvg(d,'navIcon'))});
+
+ // 5. Add clean icons to primary action buttons
+ const addIcon=(id,d)=>{const b=$(id);if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',uiSvg(d))};
+ addIcon('startAcq','M5 4l14 8-14 8V4z');
+ addIcon('record','M12 5v14M5 12h14');
+ addIcon('csv',dlPath);
+ addIcon('refreshQ','M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5');
+ addIcon('peaksQ','M3 18h18M4 16l4-9 4 7 3-4 5 6');
+ addIcon('fitQ','M4 19c3-8 7-12 16-13M4 15l.01 0M9 11l.01 0M15 8l.01 0');
+
+ // 6. Upgrade wavelength ruler ticks
+ const ticks=document.querySelector('.rulergroup .ticks');
+ if(ticks)ticks.innerHTML='<span>250 nm</span><span>UV</span><span>VIS</span><span>NIR</span><span>900 nm</span>';
+
+ // 7. Keep custom Apple range sliders' active fill synced smoothly
+ const syncRange=r=>{const min=parseFloat(r.min||'0'),max=parseFloat(r.max||'100'),val=parseFloat(r.value||'0');r.style.setProperty('--pct',Math.max(0,Math.min(100,((val-min)/(max-min||1))*100)).toFixed(2)+'%')};
+ document.querySelectorAll('input[type="range"]').forEach(r=>{syncRange(r);r.addEventListener('input',()=>syncRange(r));r.addEventListener('change',()=>syncRange(r))});
+ const _origChg=chg;
+ chg=function(){_origChg();document.querySelectorAll('input[type="range"]').forEach(syncRange)};
+ instrumentReadout();
+})();
 </script></body></html>
