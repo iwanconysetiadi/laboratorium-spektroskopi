@@ -138,7 +138,7 @@ p.x+=p.vx;p.y+=p.vy;
 if(p.t=='ex'&&p.ev&&p.x>=p.ex)event(p);
 if(p.x>800||p.x<0||p.y<0||p.y>340){const k=p.x>800?'f':p.x<0?'b':'s';if(p.lam>=250&&p.lam<=900&&!(k=='s'&&p.t!='ex'&&p.sx!==undefined&&Math.abs(p.sx-CX)>35))H[k][bin(p.lam)]++;if(p.t=='ex')S.t++;p.dead=1}}
 P=P.filter(p=>!p.dead)}
-const benchCam={yaw:-0.32,pitch:0.48,zoom:1.06,tYaw:-0.32,tPitch:0.48,tZoom:1.06,preset:'studio',interacted:false};
+const benchCam={yaw:-0.32,pitch:0.48,zoom:1.06,tYaw:-0.32,tPitch:0.48,tZoom:1.06,preset:'studio',auto:true,phase:0,interacted:false};
 const benchPresets={
  studio:{yaw:-0.32,pitch:0.48,zoom:1.06},
  cuvette:{yaw:-0.26,pitch:0.36,zoom:1.58},
@@ -154,9 +154,16 @@ function draw(){
  g.setTransform(dpr,0,0,dpr,0,0);
  g.clearRect(0,0,W,Ht);
 
+ // Continuous gentle Apple studio 3D motion when auto-orbit is active
+ if(benchCam.auto&&benchCam.preset!=='top'){
+  benchCam.phase+=0.0085;
+  const base=benchPresets[benchCam.preset]||benchPresets.studio;
+  benchCam.tYaw=base.yaw+Math.sin(benchCam.phase)*0.34;
+  benchCam.tPitch=base.pitch+Math.sin(benchCam.phase*0.7)*0.055;
+ }
  // Smooth spring damping toward target orbit angle
- benchCam.yaw+=(benchCam.tYaw-benchCam.yaw)*0.12;
- benchCam.pitch+=(benchCam.tPitch-benchCam.pitch)*0.12;
+ benchCam.yaw+=(benchCam.tYaw-benchCam.yaw)*0.1;
+ benchCam.pitch+=(benchCam.tPitch-benchCam.pitch)*0.1;
  benchCam.zoom+=(benchCam.tZoom-benchCam.zoom)*0.12;
 
  const yaw=benchCam.yaw,pitch=benchCam.pitch;
@@ -990,7 +997,7 @@ document.getElementById('installHelp').textContent=location.protocol==='file:'?'
 document.getElementById('installSheet').showModal()};
 document.getElementById('installClose').onclick=()=>document.getElementById('installSheet').close();
 if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){
- navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{document.getElementById('offlineReady').textContent='Siap offline'}).catch(()=>{document.getElementById('offlineReady').textContent='Online saja'})}
+ navigator.serviceWorker.register('./sw.js').then(reg=>{reg.update().catch(()=>{});return navigator.serviceWorker.ready}).then(()=>{document.getElementById('offlineReady').textContent='Siap offline'}).catch(()=>{document.getElementById('offlineReady').textContent='Online saja'})}
 document.querySelector('header nav').addEventListener('click',()=>{if(matchMedia('(max-width:800px)').matches)window.scrollTo(0,0)});
 </script><script>
 const mobileQuery=matchMedia('(max-width:800px)');
@@ -1043,6 +1050,9 @@ structureLabel();$('mol').addEventListener('change',structureLabel);$('case').ad
 
  // 2. Build 2-Column Apple Pro Quantitative Studio inside #quant (.quantStage + .quantInspector)
  const dlPath='M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2';
+ const resetBtn=$('resetQ'),refreshBtn=$('refreshQ'),datasetEl=$('dataset'),coordEl=$('coordinate');
+ const threshEl=$('thresholdQ'),peaksBtn=$('peaksQ'),fitBtn=$('fitQ');
+ const datasetNoteEl=$('datasetNote'),fitResultEl=$('fitResult'),peakTableEl=$('peakTable'),qCursorEl=$('qCursor');
  const qShell=document.createElement('div');qShell.className='quantShell';
  const qStage=document.createElement('div');qStage.className='quantStage';
  const qInsp=document.createElement('aside');qInsp.className='quantInspector';
@@ -1051,10 +1061,10 @@ structureLabel();$('mol').addEventListener('change',structureLabel);$('case').ad
  const qCap=document.createElement('div');qCap.className='quantCap';
  qCap.innerHTML='<div class="quantCapTitle"><h2 id="quantTitle">Absorbansi · model</h2><span class="quantMetaPill" id="quantMeta"></span></div><div class="quantStageTools"><div class="zoomCluster" role="group" aria-label="Zoom grafik"><button id="zoomOutQ" title="Perkecil">−</button><button id="zoomInQ" title="Perbesar">+</button></div></div>';
  const zoomCluster=qCap.querySelector('.zoomCluster');
- zoomCluster.append($('resetQ'));
- $('resetQ').textContent='Reset';
- qCap.querySelector('.quantStageTools').prepend($('refreshQ'));
- $('refreshQ').textContent='Perbarui';
+ resetBtn.textContent='Reset';
+ zoomCluster.append(resetBtn);
+ refreshBtn.textContent='Perbarui';
+ qCap.querySelector('.quantStageTools').prepend(refreshBtn);
  const zoomBy=f=>{if(!quant._bounds)return;const {lo,hi}=quant._bounds,mid=(lo+hi)/2;qDomain=[mid-(hi-lo)*f/2,mid+(hi-lo)*f/2];renderQuant()};
  qCap.querySelector('#zoomInQ').onclick=()=>zoomBy(0.75);
  qCap.querySelector('#zoomOutQ').onclick=()=>zoomBy(1.33);
@@ -1063,8 +1073,8 @@ structureLabel();$('mol').addEventListener('change',structureLabel);$('case').ad
  const svgWrap=$('quant').querySelector('.svgWrap');
  const qDock=document.createElement('div');qDock.className='quantDock';
  const qDetails=$('quant').querySelector('details');
- qDock.append($('datasetNote'),$('fitResult'),$('peakTable'),qDetails);
- qStage.append(qCap,svgWrap,$('qCursor'),qDock);
+ qDock.append(datasetNoteEl,fitResultEl,peakTableEl,qDetails);
+ qStage.append(qCap,svgWrap,qCursorEl,qDock);
 
  // Assemble right Apple Inspector Panel
  qInsp.innerHTML='<div class="quantInspectorHead"><h3>Kontrol Analisis</h3></div>';
@@ -1072,21 +1082,21 @@ structureLabel();$('mol').addEventListener('change',structureLabel);$('case').ad
  // Card 1: Sumber Data (Dataset + 3-way Apple Segmented Spectral Axis)
  const cardSrc=document.createElement('div');cardSrc.className='qCard';
  cardSrc.innerHTML='<div class="qCardTitle">Sumber Data</div>';
- const dsLab=document.createElement('label');dsLab.textContent='Dataset';dsLab.append($('dataset'));
+ const dsLab=document.createElement('label');dsLab.textContent='Dataset';dsLab.append(datasetEl);
  const axLab=document.createElement('label');axLab.textContent='Sumbu spektral';
  const axSeg=document.createElement('div');axSeg.id='axisSeg';axSeg.className='axisSeg';axSeg.setAttribute('role','group');axSeg.setAttribute('aria-label','Sumbu spektral');
  [['nm','nm'],['wn','cm⁻¹'],['shift','Δν̃ Raman']].forEach(([val,txt])=>{
   const b=document.createElement('button');b.type='button';b.dataset.axis=val;b.textContent=txt;
-  b.setAttribute('aria-pressed',String($('coordinate').value===val));
+  b.setAttribute('aria-pressed',String(coordEl.value===val));
   b.onclick=()=>{
-   $('coordinate').value=val;
+   coordEl.value=val;
    axSeg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
    refreshQuant();
   };
   axSeg.append(b);
  });
- $('coordinate').hidden=true;
- axLab.append(axSeg,$('coordinate'));
+ coordEl.hidden=true;
+ axLab.append(axSeg,coordEl);
  cardSrc.append(dsLab,axLab);
 
  // Card 2: Deteksi Puncak (Slider + Numeric Pill + Action Button)
@@ -1095,17 +1105,17 @@ structureLabel();$('mol').addEventListener('change',structureLabel);$('case').ad
  const thRow=document.createElement('div');thRow.className='qRowInline';
  const thLabel=document.createElement('span');thLabel.textContent='Ambang relatif';
  const thWrap=document.createElement('div');thWrap.className='qThreshInputWrap';
- thWrap.append($('thresholdQ'),document.createTextNode('%'));
+ thWrap.append(threshEl,document.createTextNode('%'));
  thRow.append(thLabel,thWrap);
- const thRange=document.createElement('input');thRange.type='range';thRange.id='thresholdRange';thRange.min='1';thRange.max='99';thRange.value=$('thresholdQ').value;thRange.setAttribute('aria-label','Ambang relatif deteksi puncak');
- thRange.oninput=()=>{$('thresholdQ').value=thRange.value};
- $('thresholdQ').addEventListener('input',()=>{thRange.value=$('thresholdQ').value;thRange.dispatchEvent(new Event('change'))});
- cardPeak.append(thRow,thRange,$('peaksQ'));
+ const thRange=document.createElement('input');thRange.type='range';thRange.id='thresholdRange';thRange.min='1';thRange.max='99';thRange.value=threshEl.value;thRange.setAttribute('aria-label','Ambang relatif deteksi puncak');
+ thRange.oninput=()=>{threshEl.value=thRange.value};
+ threshEl.addEventListener('input',()=>{thRange.value=threshEl.value;thRange.dispatchEvent(new Event('change'))});
+ cardPeak.append(thRow,thRange,peaksBtn);
 
  // Card 3: Pencocokan Kurva (Curve Fit)
  const cardFit=document.createElement('div');cardFit.className='qCard';
  cardFit.innerHTML='<div class="qCardTitle">Pencocokan Kurva</div><p class="qFitHint" id="fitModelHint"></p>';
- cardFit.append($('fitQ'));
+ cardFit.append(fitBtn);
 
  // Card 4: Ekspor Publikasi (3-Tile Grid)
  const cardExp=document.createElement('div');cardExp.className='qCard';
@@ -1171,14 +1181,24 @@ hudTop.innerHTML='<span class="benchHudPill"><i class="benchHudDot" aria-hidden=
 const logoWrap=scene.querySelector('.benchLogoWrap');
 if(logoWrap)hudTop.querySelector('.benchHudRight').append(logoWrap);
  const hudBot=document.createElement('div');hudBot.className='benchHudBottom';
- hudBot.innerHTML='<div class="camBar" role="group" aria-label="Sudut kamera 3D"><button data-cam="studio" aria-pressed="true">3D Studio</button><button data-cam="cuvette" aria-pressed="false">Kuvet</button><button data-cam="side90" aria-pressed="false">Detektor 90°</button><button data-cam="top" aria-pressed="false">Atas 2D</button></div><span class="orbitHint" id="orbitHint">Seret untuk putar 3D</span>';
+ hudBot.innerHTML='<div class="camBar" role="group" aria-label="Sudut kamera 3D"><button data-cam="studio" aria-pressed="true">3D Studio</button><button data-cam="cuvette" aria-pressed="false">Kuvet</button><button data-cam="side90" aria-pressed="false">Detektor 90°</button><button data-cam="top" aria-pressed="false">Atas 2D</button><button id="toggleAuto3D" aria-pressed="true" title="Putar kamera 3D otomatis">Auto 3D</button></div><span class="orbitHint" id="orbitHint">Seret untuk putar 3D</span>';
  scene.append(hudTop,hudBot);
+ const syncAutoBtn=()=>{$('toggleAuto3D')?.setAttribute('aria-pressed',String(benchCam.auto&&benchCam.preset!=='top'))};
  const setCamPreset=key=>{
   const p=benchPresets[key];if(!p)return;
-  benchCam.preset=key;benchCam.tYaw=p.yaw;benchCam.tPitch=p.pitch;benchCam.tZoom=p.zoom;
+  benchCam.preset=key;benchCam.tYaw=p.yaw;benchCam.tPitch=p.pitch;benchCam.tZoom=p.zoom;benchCam.phase=0;
+  if(key==='top')benchCam.auto=false;
   hudBot.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cam===key)));
+  syncAutoBtn();
  };
- hudBot.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(b)setCamPreset(b.dataset.cam)});
+ hudBot.addEventListener('click',e=>{
+  const ab=e.target.closest('#toggleAuto3D');
+  if(ab){
+   if(benchCam.preset==='top')setCamPreset('studio');
+   benchCam.auto=!benchCam.auto;syncAutoBtn();return;
+  }
+  const b=e.target.closest('[data-cam]');if(b)setCamPreset(b.dataset.cam);
+ });
  let drag3d=null;
  exCv.addEventListener('pointerdown',e=>{
   drag3d={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:benchCam.tYaw,pitch:benchCam.tPitch,isTouch:e.pointerType==='touch'};
@@ -1188,6 +1208,7 @@ if(logoWrap)hudTop.querySelector('.benchHudRight').append(logoWrap);
   if(!drag3d||e.pointerId!==drag3d.id)return;
   const dx=e.clientX-drag3d.x,dy=e.clientY-drag3d.y;
   if(Math.abs(dx)>4||Math.abs(dy)>4){
+   benchCam.auto=false;syncAutoBtn();
    benchCam.tYaw=Math.max(-1.25,Math.min(1.25,drag3d.yaw+dx*0.0065));
    if(!drag3d.isTouch||Math.abs(dx)<Math.abs(dy)*1.4){
     benchCam.tPitch=Math.max(0.16,Math.min(1.48,drag3d.pitch+dy*0.0055));
@@ -1198,7 +1219,7 @@ if(logoWrap)hudTop.querySelector('.benchHudRight').append(logoWrap);
  const endDrag=e=>{if(drag3d&&e.pointerId===drag3d.id){drag3d=null;exCv.classList.remove('isDragging')}};
  exCv.addEventListener('pointerup',endDrag);
  exCv.addEventListener('pointercancel',endDrag);
- exCv.addEventListener('dblclick',()=>setCamPreset('studio'));
+ exCv.addEventListener('dblclick',()=>{benchCam.auto=true;setCamPreset('studio')});
  instrumentReadout();
 })();
 </script></body></html>
