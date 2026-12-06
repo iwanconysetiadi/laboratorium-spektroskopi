@@ -891,7 +891,21 @@ function refreshQuant(){
  if(mode==='ram')y=H[detKey()][i];qData.push([axis(x),y])}
  yu=yu||({abs:'Absorbance A',trans:'Transmittance / %',emit:'Relative fluorescence',ram:'Photon counts'}[mode]);qData.sort((a,b)=>a[0]-b[0]);quant.dataset.xu=xu;quant.dataset.yu=yu;
  $('datasetNote').textContent=mode==='beer'?'Estimasi foton dari notebook, difilter pada sampel, λ dan tebal kuvet aktif. Hamburan dan foton yang masih dalam perjalanan dapat memberi bias.':mode==='ram'?'Histogram detektor '+detKey()+' · bin asli 1 nm · penguat Raman ×'+$('boost').value:mode==='decay'?'Histogram waktu simulasi · τ model '+((m.tf||5)/(1+KSV*Qm)).toFixed(3)+' ns':'Prediksi model pendidikan · '+(A>2?'A > 2, transmisi sangat kecil dan inner filter dapat dominan.':'A = εℓc; T = 10⁻ᴬ.');
+ const qt=$('quantTitle'),qm=$('quantMeta'),fh=$('fitModelHint'),seg=$('axisSeg');
+ if(qt)qt.textContent=$('dataset').selectedOptions[0].textContent;
+ if(qm)qm.textContent=$('mol').selectedOptions[0].textContent+' · '+(BB?'Broadband':lam+' nm');
+ if(fh)fh.textContent=['beer','sv'].includes(mode)?'Regresi linear (y = ax + b) dengan koefisien determinasi R².':mode==='decay'?'Fit eksponensial tunggal (maximum likelihood τ).':'Fit kurva Gaussian (estimasi momen, baseline 0) untuk satu pita terisolasi.';
+ if(seg)seg.dataset.disabled=String(['beer','decay','sv'].includes(mode));
+ renderQCursor();
  renderQuant()
+}
+function renderQCursor(){
+ const el=$('qCursor');if(!el)return;
+ const a=qMarks[0],b=qMarks[1];
+ const aTxt=a?format(a[0])+'  ·  '+format(a[1]):'Klik grafik untuk pasang';
+ const bTxt=b?format(b[0])+'  ·  '+format(b[1]):'Klik titik kedua';
+ const dTxt=a&&b?'Δx '+format(b[0]-a[0])+'  ·  IA/IB '+(b[1]?format(a[1]/b[1]):'—'):'Pasang penanda A & B';
+ el.innerHTML='<div class="qMarkerCard" data-tone="a"><span>Penanda A</span><strong>'+aTxt+'</strong></div><div class="qMarkerCard" data-tone="b"><span>Penanda B</span><strong>'+bTxt+'</strong></div><div class="qMarkerCard" data-tone="d"><span>Selisih &amp; Rasio</span><strong>'+dTxt+'</strong></div>';
 }
 const svgTag=(tag,attrs,content='')=>'<'+tag+' '+Object.entries(attrs).map(([k,v])=>k+'="'+v+'"').join(' ')+'>'+content+'</'+tag+'>';
 function renderQuant(){
@@ -916,14 +930,18 @@ function renderQuant(){
 $('refreshQ').onclick=refreshQuant;$('dataset').onchange=refreshQuant;$('coordinate').onchange=refreshQuant;$('resetQ').onclick=()=>{qDomain=null;renderQuant()};
 $('scientific').onwheel=e=>{e.preventDefault();if(!quant._bounds)return;const {lo,hi}=quant._bounds;const f=e.deltaY>0?1.2:.8,center=(lo+hi)/2;qDomain=[center-(hi-lo)*f/2,center+(hi-lo)*f/2];renderQuant()};
 $('scientific').onpointerdown=e=>{qDrag={x:e.clientX,domain:quant._bounds?[quant._bounds.lo,quant._bounds.hi]:null};e.currentTarget.setPointerCapture(e.pointerId)};
-$('scientific').onpointerup=e=>{if(!qDrag?.domain)return;const dx=e.clientX-qDrag.x,rect=e.currentTarget.getBoundingClientRect(),[lo,hi]=qDrag.domain;if(Math.abs(dx)>5){const d=dx/rect.width*1000/894*(hi-lo);qDomain=[lo-d,hi-d]}else{const x=lo+((e.clientX-rect.left)/rect.width*1000-76)/894*(hi-lo);const p=qData.reduce((best,p)=>Math.abs(p[0]-x)<Math.abs(best[0]-x)?p:best,qData[0]);if(qMarks.length===2)qMarks=[];qMarks.push(p);$('qCursor').textContent=qMarks.map((v,i)=>(i?'B':'A')+' = '+v.map(format).join(', ')).join(' · ')+(qMarks.length===2?' · Δx '+format(qMarks[1][0]-qMarks[0][0])+' · IA/IB '+(qMarks[1][1]?format(qMarks[0][1]/qMarks[1][1]):'—'):'')}qDrag=null;renderQuant()};
-$('peaksQ').onclick=()=>{const top=Math.max(...qData.map(p=>p[1]),0),limit=Math.max(.01,Math.min(.99,+$('thresholdQ').value/100));qPeaks=qData.filter((p,i)=>i>0&&i<qData.length-1&&p[1]>=limit*top&&p[1]>qData[i-1][1]&&p[1]>=qData[i+1][1]);const pt=$('peakTable');pt.textContent='';if(!qPeaks.length){const emp=document.createElement('span');emp.className='peakEmpty';emp.textContent='Tidak ada puncak melewati ambang.';pt.append(emp)}else qPeaks.forEach((p,i)=>{const chip=document.createElement('span');chip.className='peakChip';chip.innerHTML='<strong>P'+(i+1)+'</strong><span>'+format(p[0])+'</span><span>· '+format(p[1])+'</span>';pt.append(chip)});renderQuant()};
+$('scientific').onpointerup=e=>{if(!qDrag?.domain)return;const dx=e.clientX-qDrag.x,rect=e.currentTarget.getBoundingClientRect(),[lo,hi]=qDrag.domain;if(Math.abs(dx)>5){const d=dx/rect.width*1000/894*(hi-lo);qDomain=[lo-d,hi-d]}else if(qData.length){const x=lo+((e.clientX-rect.left)/rect.width*1000-76)/894*(hi-lo);const p=qData.reduce((best,p)=>Math.abs(p[0]-x)<Math.abs(best[0]-x)?p:best,qData[0]);if(qMarks.length===2)qMarks=[];qMarks.push(p);renderQCursor()}qDrag=null;renderQuant()};
+$('peaksQ').onclick=()=>{const top=Math.max(...qData.map(p=>p[1]),0),limit=Math.max(.01,Math.min(.99,+$('thresholdQ').value/100));qPeaks=qData.filter((p,i)=>i>0&&i<qData.length-1&&p[1]>=limit*top&&p[1]>qData[i-1][1]&&p[1]>=qData[i+1][1]);const pt=$('peakTable');pt.textContent='';if(!qPeaks.length){const emp=document.createElement('span');emp.className='peakEmpty';emp.textContent='Tidak ada puncak melewati ambang relatif '+$('thresholdQ').value+'%.';pt.append(emp)}else{const hd=document.createElement('div');hd.className='peakTableHead';hd.textContent=qPeaks.length+' Puncak Terdeteksi ('+quant.dataset.xu+')';const wrap=document.createElement('div');wrap.className='peakChips';qPeaks.forEach((p,i)=>{const chip=document.createElement('span');chip.className='peakChip';chip.innerHTML='<strong>P'+(i+1)+'</strong><span>'+format(p[0])+'</span><span>· '+format(p[1])+'</span>';wrap.append(chip)});pt.append(hd,wrap)}renderQuant()};
 $('fitQ').onclick=()=>{
- const mode=$('dataset').value;let text='';
- if(['beer','sv'].includes(mode)){const r=regression(qData);if(!r){$('fitResult').textContent='Perlu dua konsentrasi berbeda dengan data valid.';return}qFit=qData.map(p=>[p[0],r.slope*p[0]+r.intercept]);text='Linear y = ax + b · a '+format(r.slope)+' · b '+format(r.intercept)+' · R² '+format(r.r2)}
- else if(mode==='decay'){if(TF.length<30){$('fitResult').textContent='Perlu ≥30 foton waktu peluruhan.';return}const tau=TF.reduce((a,b)=>a+b,0)/TF.length,bw=6*(m.tf||5)/40;qFit=qData.map(p=>[p[0],TF.length*(Math.exp(-(p[0]-bw/2)/tau)-Math.exp(-(p[0]+bw/2)/tau))]);text='Eksponensial tunggal · estimasi maximum likelihood τ = '+format(tau)+' ns'}
- else{const sum=qData.reduce((s,p)=>s+Math.max(0,p[1]),0);if(!sum){$('fitResult').textContent='Sinyal belum cukup.';return}const mu=qData.reduce((s,p)=>s+p[0]*Math.max(0,p[1]),0)/sum,variance=qData.reduce((s,p)=>s+(p[0]-mu)**2*Math.max(0,p[1]),0)/sum;if(!variance)return;const amp=Math.max(...qData.map(p=>p[1]));qFit=qData.map(p=>[p[0],amp*Math.exp(-((p[0]-mu)**2)/(2*variance))]);text='Gaussian · estimasi momen, baseline 0 · pusat '+format(mu)+' · FWHM '+format(2.35482*Math.sqrt(variance))+' · amplitudo '+format(amp)+' · gunakan untuk satu pita terisolasi'}
- qResidual=qData.map((p,i)=>[p[0],p[1]-qFit[i][1]]);const rms=Math.sqrt(qResidual.reduce((s,p)=>s+p[1]**2,0)/qResidual.length);$('fitResult').textContent=text+' · RMS residual '+format(rms)+' · residual tersedia pada CSV.';renderQuant()
+ const mode=$('dataset').value,out=$('fitResult');let badge='',sub='',stats=[];
+ const showMsg=msg=>{out.textContent=msg};
+ if(['beer','sv'].includes(mode)){const r=regression(qData);if(!r){showMsg('Perlu minimal dua konsentrasi berbeda dengan data valid.');return}qFit=qData.map(p=>[p[0],r.slope*p[0]+r.intercept]);badge='Linear · y = ax + b';sub='Regresi kuadrat terkecil';stats=[['Kemiringan (a)',format(r.slope)],['Intersep (b)',format(r.intercept)],['Koefisien R²',format(r.r2)]]}
+ else if(mode==='decay'){if(TF.length<30){showMsg('Perlu minimal 30 foton waktu peluruhan.');return}const tau=TF.reduce((a,b)=>a+b,0)/TF.length,bw=6*(m.tf||5)/40;qFit=qData.map(p=>[p[0],TF.length*(Math.exp(-(p[0]-bw/2)/tau)-Math.exp(-(p[0]+bw/2)/tau))]);badge='Eksponensial Tunggal';sub='Maximum likelihood';stats=[['Waktu hidup τ',format(tau)+' ns'],['Sampel foton',String(TF.length)]]}
+ else{const sum=qData.reduce((s,p)=>s+Math.max(0,p[1]),0);if(!sum){showMsg('Sinyal belum cukup untuk dicocokkan.');return}const mu=qData.reduce((s,p)=>s+p[0]*Math.max(0,p[1]),0)/sum,variance=qData.reduce((s,p)=>s+(p[0]-mu)**2*Math.max(0,p[1]),0)/sum;if(!variance)return;const amp=Math.max(...qData.map(p=>p[1]));qFit=qData.map(p=>[p[0],amp*Math.exp(-((p[0]-mu)**2)/(2*variance))]);badge='Gaussian';sub='Estimasi momen · baseline 0';stats=[['Pusat (μ)',format(mu)],['FWHM',format(2.35482*Math.sqrt(variance))],['Amplitudo',format(amp)]]}
+ qResidual=qData.map((p,i)=>[p[0],p[1]-qFit[i][1]]);const rms=Math.sqrt(qResidual.reduce((s,p)=>s+p[1]**2,0)/qResidual.length);
+ stats.push(['RMS Residual',format(rms)]);
+ out.innerHTML='<div class="fitHead"><span class="fitBadge">'+badge+'</span><span class="fitSub">'+sub+' · residual tersedia di CSV</span></div><div class="fitGrid">'+stats.map(([k,v])=>'<div class="fitStat"><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>';
+ renderQuant()
 };
 $('dataQ').onclick=()=>download('spectrum.csv','text/csv',csvText([[quant.dataset.xu,quant.dataset.yu,'fit','residual'],...qData.map((p,i)=>[...p,qFit[i]?.[1],qResidual[i]?.[1]])]));
 function vectorSource(){return new XMLSerializer().serializeToString($('scientific'))}
@@ -1023,15 +1041,89 @@ structureLabel();$('mol').addEventListener('change',structureLabel);$('case').ad
  $('quant').prepend(mkHero('Analisis Kuantitatif','Grafik Ilmiah & Regresi','Gulir untuk zoom, seret untuk pan, dan klik dua titik pada kurva untuk mengukur selisih A–B secara presisi.'));
  $('book').prepend(mkHero('Log Eksperimen','Jurnal Pengukuran','Rekam parameter optik dan histogram foton untuk perbandingan antarpercobaan atau kalibrasi Beer–Lambert.','bookCountBadge'));
 
- // 2. Wrap Quantitative Analysis controls & chart inside unified .quantShell and group export buttons
- const qShell=document.createElement('div');qShell.className='quantShell';
- const qNodes=[...$('quant').children].filter(n=>!n.classList.contains('workspaceHero'));
- qNodes.forEach(n=>qShell.append(n));
- $('quant').append(qShell);
- const exportGroup=document.createElement('div');exportGroup.className='exportGroup';
+ // 2. Build 2-Column Apple Pro Quantitative Studio inside #quant (.quantStage + .quantInspector)
  const dlPath='M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2';
- ['svgQ','pngQ','dataQ'].forEach(id=>{const b=$(id);if(!b)return;b.insertAdjacentHTML('afterbegin',uiSvg(dlPath));exportGroup.append(b)});
- qShell.querySelectorAll('.qbar')[1]?.append(exportGroup);
+ const qShell=document.createElement('div');qShell.className='quantShell';
+ const qStage=document.createElement('div');qStage.className='quantStage';
+ const qInsp=document.createElement('aside');qInsp.className='quantInspector';
+
+ // Stage header with dynamic title, sample pill, refresh & zoom controls
+ const qCap=document.createElement('div');qCap.className='quantCap';
+ qCap.innerHTML='<div class="quantCapTitle"><h2 id="quantTitle">Absorbansi · model</h2><span class="quantMetaPill" id="quantMeta"></span></div><div class="quantStageTools"><div class="zoomCluster" role="group" aria-label="Zoom grafik"><button id="zoomOutQ" title="Perkecil">−</button><button id="zoomInQ" title="Perbesar">+</button></div></div>';
+ const zoomCluster=qCap.querySelector('.zoomCluster');
+ zoomCluster.append($('resetQ'));
+ $('resetQ').textContent='Reset';
+ qCap.querySelector('.quantStageTools').prepend($('refreshQ'));
+ $('refreshQ').textContent='Perbarui';
+ const zoomBy=f=>{if(!quant._bounds)return;const {lo,hi}=quant._bounds,mid=(lo+hi)/2;qDomain=[mid-(hi-lo)*f/2,mid+(hi-lo)*f/2];renderQuant()};
+ qCap.querySelector('#zoomInQ').onclick=()=>zoomBy(0.75);
+ qCap.querySelector('#zoomOutQ').onclick=()=>zoomBy(1.33);
+
+ // Assemble left stage (Header + SVG + 3-Card Marker Bar + Results Dock)
+ const svgWrap=$('quant').querySelector('.svgWrap');
+ const qDock=document.createElement('div');qDock.className='quantDock';
+ const qDetails=$('quant').querySelector('details');
+ qDock.append($('datasetNote'),$('fitResult'),$('peakTable'),qDetails);
+ qStage.append(qCap,svgWrap,$('qCursor'),qDock);
+
+ // Assemble right Apple Inspector Panel
+ qInsp.innerHTML='<div class="quantInspectorHead"><h3>Kontrol Analisis</h3></div>';
+
+ // Card 1: Sumber Data (Dataset + 3-way Apple Segmented Spectral Axis)
+ const cardSrc=document.createElement('div');cardSrc.className='qCard';
+ cardSrc.innerHTML='<div class="qCardTitle">Sumber Data</div>';
+ const dsLab=document.createElement('label');dsLab.textContent='Dataset';dsLab.append($('dataset'));
+ const axLab=document.createElement('label');axLab.textContent='Sumbu spektral';
+ const axSeg=document.createElement('div');axSeg.id='axisSeg';axSeg.className='axisSeg';axSeg.setAttribute('role','group');axSeg.setAttribute('aria-label','Sumbu spektral');
+ [['nm','nm'],['wn','cm⁻¹'],['shift','Δν̃ Raman']].forEach(([val,txt])=>{
+  const b=document.createElement('button');b.type='button';b.dataset.axis=val;b.textContent=txt;
+  b.setAttribute('aria-pressed',String($('coordinate').value===val));
+  b.onclick=()=>{
+   $('coordinate').value=val;
+   axSeg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+   refreshQuant();
+  };
+  axSeg.append(b);
+ });
+ $('coordinate').hidden=true;
+ axLab.append(axSeg,$('coordinate'));
+ cardSrc.append(dsLab,axLab);
+
+ // Card 2: Deteksi Puncak (Slider + Numeric Pill + Action Button)
+ const cardPeak=document.createElement('div');cardPeak.className='qCard';
+ cardPeak.innerHTML='<div class="qCardTitle">Deteksi Puncak</div>';
+ const thRow=document.createElement('div');thRow.className='qRowInline';
+ const thLabel=document.createElement('span');thLabel.textContent='Ambang relatif';
+ const thWrap=document.createElement('div');thWrap.className='qThreshInputWrap';
+ thWrap.append($('thresholdQ'),document.createTextNode('%'));
+ thRow.append(thLabel,thWrap);
+ const thRange=document.createElement('input');thRange.type='range';thRange.id='thresholdRange';thRange.min='1';thRange.max='99';thRange.value=$('thresholdQ').value;thRange.setAttribute('aria-label','Ambang relatif deteksi puncak');
+ thRange.oninput=()=>{$('thresholdQ').value=thRange.value};
+ $('thresholdQ').addEventListener('input',()=>{thRange.value=$('thresholdQ').value;thRange.dispatchEvent(new Event('change'))});
+ cardPeak.append(thRow,thRange,$('peaksQ'));
+
+ // Card 3: Pencocokan Kurva (Curve Fit)
+ const cardFit=document.createElement('div');cardFit.className='qCard';
+ cardFit.innerHTML='<div class="qCardTitle">Pencocokan Kurva</div><p class="qFitHint" id="fitModelHint"></p>';
+ cardFit.append($('fitQ'));
+
+ // Card 4: Ekspor Publikasi (3-Tile Grid)
+ const cardExp=document.createElement('div');cardExp.className='qCard';
+ cardExp.innerHTML='<div class="qCardTitle">Ekspor Publikasi</div>';
+ const expGrid=document.createElement('div');expGrid.className='exportGrid';
+ [['svgQ','SVG','Vektor'],['pngQ','PNG','3000 px'],['dataQ','CSV','Data + Fit']].forEach(([id,lbl,sub])=>{
+  const b=$(id);if(!b)return;
+  b.innerHTML=uiSvg(dlPath)+'<span>'+lbl+'</span><small>'+sub+'</small>';
+  expGrid.append(b);
+ });
+ cardExp.append(expGrid);
+
+ qInsp.append(cardSrc,cardPeak,cardFit,cardExp);
+ qShell.append(qStage,qInsp);
+ // Remove now-empty legacy .qbar wrappers inside #quant
+ $('quant').querySelectorAll('.qbar').forEach(el=>el.remove());
+ $('quant').append(qShell);
+ renderQCursor();
 
  // 3. Wrap Notebook composer with Live Instrument Snapshot strip
  const bookArt=$('book').querySelector('article');

@@ -1666,158 +1666,328 @@ details[open] > summary::after {
 }
 
 /* ==========================================================================
-   TAB 3 — ANALISIS (#quant)
+   TAB 3 — ANALISIS (#quant) — Apple Pro Quantitative Studio
    ========================================================================== */
 
 #quant {
-  max-width: 1400px;
+  max-width: 1520px;
   margin: 0 auto;
 }
 
 .quantShell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  align-items: stretch;
+  overflow: hidden;
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-xl);
-  background: linear-gradient(180deg, #10151e 0%, #0c1017 100%);
+  background: var(--bg-surface);
   box-shadow: var(--shadow-card), var(--specular);
-  overflow: hidden;
 }
 
-#quant .qbar {
+.quantStage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg-stage);
+}
+
+.quantCap {
   display: flex;
   align-items: center;
-  gap: 10px 12px;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
-  padding: 14px 20px;
+  min-height: 60px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--hairline);
-  background: rgba(255, 255, 255, 0.018);
+  background: linear-gradient(180deg, rgba(25, 31, 42, 0.88), rgba(16, 21, 29, 0.92));
 }
 
-#quant .qbar label {
+.quantCapTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.quantCapTitle h2 {
+  margin: 0;
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.quantMetaPill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin: 0;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
   color: var(--ink-secondary);
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
 }
 
-#quant .qbar select {
-  min-height: 36px;
-  width: auto;
-  margin: 0;
-}
-
-#quant .qbar input[type="number"] {
-  min-height: 36px;
-  width: 68px;
-  margin: 0;
-}
-
-.exportGroup {
+.quantStageTools {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-left: auto;
+  gap: 6px;
+}
+
+.zoomCluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   padding: 3px;
   border: 1px solid var(--hairline);
-  border-radius: 11px;
-  background: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
 }
 
-.exportGroup button,
-:root:not([data-theme]) .exportGroup button {
-  min-height: 30px;
-  padding: 5px 11px;
+.zoomCluster button,
+:root:not([data-theme]) .zoomCluster button {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 7px;
   color: #cbd5e1;
   background: transparent;
-  font-size: 12px;
   font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
   box-shadow: none;
 }
 
-.exportGroup button:hover {
+.zoomCluster button:hover {
   color: var(--ink-primary);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
 }
 
-#datasetNote {
-  margin: 0;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--hairline);
-  background: rgba(90, 200, 250, 0.04);
-  color: #bfd0e2;
-  font-size: 12.5px;
+#refreshQ,
+:root:not([data-theme]) #refreshQ {
+  min-height: 34px;
+  padding: 6px 13px;
+  font-size: 12px;
 }
 
+/* Hero Vector Chart Container */
 .svgWrap {
-  width: auto;
-  margin: 18px 20px 0;
-  overflow-x: auto;
-  border: 1px solid var(--hairline-strong);
-  border-radius: 14px 14px 0 0;
-  background: #070a10;
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px 6px;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(90, 200, 250, 0.055), transparent 72%),
+    #06090f;
 }
 
 #scientific {
   width: 100%;
-  min-width: 660px;
+  min-width: 0;
+  height: auto;
   display: block;
-  touch-action: none;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: #070a10;
+  cursor: crosshair;
+  touch-action: pan-y;
 }
 
+/* 3-Card Marker Telemetry Bar (#qCursor) */
 #qCursor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 20px 18px;
-  padding: 11px 16px;
-  border: 1px solid var(--hairline-strong);
-  border-top: 0;
-  border-radius: 0 0 14px 14px;
-  background: #0b0f17;
-  color: #d6e0ec;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--hairline);
+  background: #090d14;
+  font-family: var(--font-text);
+}
+
+.qMarkerCard {
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.028);
+  min-width: 0;
+}
+
+.qMarkerCard[data-tone="a"] {
+  border-left: 3px solid var(--indigo);
+}
+
+.qMarkerCard[data-tone="b"] {
+  border-left: 3px solid var(--amber);
+}
+
+.qMarkerCard[data-tone="d"] {
+  border-left: 3px solid var(--accent);
+}
+
+.qMarkerCard span {
+  display: block;
+  color: var(--ink-tertiary);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.qMarkerCard strong {
+  display: block;
+  margin-top: 3px;
+  color: #e2e8f0;
   font-family: var(--font-mono);
   font-size: 12px;
+  font-weight: 560;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Results & Notes Dock under the Chart */
+.quantDock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 18px;
+  border-top: 1px solid var(--hairline);
+  background: #0b0f16;
+}
+
+#datasetNote {
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: 11px;
+  background: rgba(90, 200, 250, 0.045);
+  color: #c2d1e2;
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 #fitResult {
-  margin: 0 20px 14px;
-  padding: 13px 16px;
+  margin: 0;
+  padding: 14px 16px;
   border: 1px solid rgba(48, 209, 88, 0.24);
-  border-left: 3px solid var(--emerald);
-  border-radius: 12px;
-  background: rgba(48, 209, 88, 0.07);
+  border-radius: 13px;
+  background: rgba(48, 209, 88, 0.055);
   color: #dcfce7;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.55;
+  font-family: var(--font-text);
+  font-size: 12.5px;
 }
 
 #fitResult:empty {
   display: none;
 }
 
+.fitHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.fitBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(48, 209, 88, 0.18);
+  color: #86efac;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.fitSub {
+  color: #9ec5ad;
+  font-size: 11.5px;
+}
+
+.fitGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.fitStat {
+  padding: 8px 10px;
+  border: 1px solid rgba(48, 209, 88, 0.16);
+  border-radius: 9px;
+  background: rgba(5, 10, 12, 0.42);
+}
+
+.fitStat span {
+  display: block;
+  color: #8eb79f;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fitStat strong {
+  display: block;
+  margin-top: 2px;
+  color: #ecfdf5;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 620;
+}
+
 #peakTable {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
-  margin: 0 20px 16px;
+  margin: 0;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 159, 10, 0.22);
+  border-radius: 13px;
+  background: rgba(255, 159, 10, 0.045);
 }
 
 #peakTable:empty {
   display: none;
 }
 
+.peakTableHead {
+  color: #fdba74;
+  font-size: 11px;
+  font-weight: 640;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.peakChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
 .peakChip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 12px;
-  border: 1px solid rgba(255, 159, 10, 0.25);
-  border-radius: 10px;
-  background: rgba(255, 159, 10, 0.08);
+  padding: 6px 11px;
+  border: 1px solid rgba(255, 159, 10, 0.28);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.32);
   color: #ffedd5;
   font-family: var(--font-mono);
   font-size: 11.5px;
@@ -1832,19 +2002,199 @@ details[open] > summary::after {
   font-size: 12.5px;
 }
 
-#quant details {
-  margin: 0 20px 20px;
-  padding: 12px 15px;
+.quantDock details {
+  margin: 0;
+  padding: 10px 14px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.02);
 }
 
-#quant details p {
-  margin: 10px 0 2px;
+.quantDock details p {
+  margin: 8px 0 2px;
   color: var(--ink-secondary);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.58;
+}
+
+/* Right Inspector Column (.quantInspector) */
+.quantInspector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px 20px;
+  border: 0;
+  border-left: 1px solid var(--hairline);
+  border-radius: 0;
+  background: linear-gradient(180deg, #131822 0%, #10151e 100%);
+}
+
+.quantInspectorHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 4px;
+}
+
+.quantInspectorHead h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+
+.qCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.qCardTitle {
+  color: var(--ink-tertiary);
+  font-size: 10.5px;
+  font-weight: 660;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.qCard label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+
+.qCard select {
+  width: 100%;
+  margin: 0;
+}
+
+/* Apple 3-Way Segmented Control for Spectral Axis */
+.axisSeg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.axisSeg button,
+:root:not([data-theme]) .axisSeg button {
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 7.5px;
+  color: var(--ink-secondary);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 580;
+  box-shadow: none;
+}
+
+.axisSeg button[aria-pressed="true"],
+:root:not([data-theme]) .axisSeg button[aria-pressed="true"] {
+  color: var(--ink-primary);
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.axisSeg[data-disabled="true"] {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.qRowInline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qRowInline span {
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 540;
+}
+
+.qThreshInputWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.qThreshInputWrap input[type="number"] {
+  width: 60px;
+  min-height: 30px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.qCard button#peaksQ,
+.qCard button#fitQ {
+  width: 100%;
+  min-height: 38px;
+}
+
+.qFitHint {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* 3-Tile Publication Export Grid */
+.exportGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.exportGrid button,
+:root:not([data-theme]) .exportGrid button {
+  flex-direction: column;
+  gap: 4px;
+  min-height: 62px;
+  padding: 10px 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  color: var(--ink-primary);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+  font-weight: 620;
+  box-shadow: none;
+}
+
+.exportGrid button small {
+  color: var(--ink-tertiary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.exportGrid button:hover {
+  border-color: var(--accent-border);
+  background: rgba(90, 200, 250, 0.1);
+  color: #e0f7ff;
 }
 
 /* ==========================================================================
@@ -2159,6 +2509,16 @@ details[open] > summary::after {
 
   .two {
     grid-template-columns: 1fr;
+  }
+
+  .quantShell {
+    grid-template-columns: 1fr;
+  }
+
+  .quantInspector {
+    border-radius: 0;
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
   }
 }
 
@@ -2521,43 +2881,31 @@ details[open] > summary::after {
     border-radius: 18px;
   }
 
-  #quant .qbar {
+  .quantCap {
     padding: 12px 14px;
   }
 
-  #quant .qbar label {
+  .quantStageTools {
     width: 100%;
     justify-content: space-between;
-  }
-
-  #quant .qbar select {
-    flex: 1;
-    max-width: 65%;
-  }
-
-  .exportGroup {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-  }
-
-  .exportGroup button {
-    flex: 1;
   }
 
   .svgWrap {
-    margin: 12px 12px 0;
+    padding: 10px 10px 6px;
   }
 
   #qCursor {
-    margin: 0 12px 12px;
-    padding: 10px 12px;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 10px 12px 12px;
   }
 
-  #fitResult,
-  #peakTable,
-  #quant details {
-    margin-inline: 12px;
+  .quantDock {
+    padding: 12px;
+  }
+
+  .quantInspector {
+    padding: 14px 12px 16px;
   }
 
   /* Tab 4 Mobile Layout */
