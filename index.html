@@ -138,31 +138,422 @@ p.x+=p.vx;p.y+=p.vy;
 if(p.t=='ex'&&p.ev&&p.x>=p.ex)event(p);
 if(p.x>800||p.x<0||p.y<0||p.y>340){const k=p.x>800?'f':p.x<0?'b':'s';if(p.lam>=250&&p.lam<=900&&!(k=='s'&&p.t!='ex'&&p.sx!==undefined&&Math.abs(p.sx-CX)>35))H[k][bin(p.lam)]++;if(p.t=='ex')S.t++;p.dead=1}}
 P=P.filter(p=>!p.dead)}
-function draw(){const g=$('ex').getContext('2d');g.clearRect(0,0,800,340);
-const w=L*PX,x0=CX-w/2,x1=x0+w,y=CY-80;
-const beam=BB?'210,218,244':rgb(lam).join(',');
-g.save();
-g.font='11px monospace';
-for(let x=20;x<800;x+=20){for(let y=16;y<340;y+=20){g.fillStyle='rgba(201,203,231,.14)';g.fillRect(x,y,1,1)}}
-const glow=g.createLinearGradient(0,CY-14,0,CY+14);
-glow.addColorStop(0,'transparent');glow.addColorStop(.5,'rgba('+beam+',.28)');glow.addColorStop(1,'transparent');
-g.fillStyle=glow;g.fillRect(62,CY-14,x0-62,28);g.globalAlpha=.22+.7*Math.pow(10,-A);g.fillRect(x1,CY-14,770-x1,28);g.globalAlpha=1;
-function plate(x,y,w,h){const metal=g.createLinearGradient(x,y,x,y+h);metal.addColorStop(0,'#aaa7b1');metal.addColorStop(.22,'#5c5c6a');metal.addColorStop(.78,'#333440');metal.addColorStop(1,'#777783');g.fillStyle=metal;g.fillRect(x,y,w,h);g.strokeStyle='#93909c';g.lineWidth=.8;g.strokeRect(x+.5,y+.5,w-1,h-1)}
-plate(8,CY-15,48,30);plate(56,CY-9,9,18);
-g.fillStyle='#292a35';for(let x=14;x<43;x+=5)g.fillRect(x,CY-11,2,22);
-const glass=g.createLinearGradient(x0,0,x1,0);glass.addColorStop(0,'rgba(224,234,249,.42)');glass.addColorStop(.06,'rgba(195,223,235,.12)');glass.addColorStop(.54,'rgba(152,200,219,.07)');glass.addColorStop(.96,'rgba(192,218,235,.19)');glass.addColorStop(1,'rgba(228,238,249,.5)');
-g.fillStyle=glass;g.fillRect(x0,y,w,160);g.strokeStyle='#b6c3ce';g.lineWidth=1.1;g.strokeRect(x0,y,w,160);
-g.beginPath();g.moveTo(x0,y);g.lineTo(x0+8,y-6);g.lineTo(x1+8,y-6);g.lineTo(x1,y);g.moveTo(x1+8,y-6);g.lineTo(x1+8,y+154);g.lineTo(x1,y+160);g.stroke();
-g.fillStyle='rgba(136,204,210,.12)';g.fillRect(x0+2,y+22,w-4,136);g.strokeStyle='rgba(181,229,229,.6)';g.beginPath();g.moveTo(x0+2,y+21);g.quadraticCurveTo(CX,y+25,x1-2,y+21);g.stroke();
-g.strokeStyle='#98b7a9';g.setLineDash([2,5]);g.strokeRect(CX-35,y,70,160);g.setLineDash([]);
-g.fillStyle='#abb9c5';for(let n=0;n<Math.min(160,+$('turb').value*1.6);n++)g.fillRect(x0+(n*7919%1000)/1000*w,y+24+(n*104729%1000)/1000*130,2,2);
-plate(772,CY-30,28,60);plate(CX-32,0,64,9);plate(CX-32,331,64,9);plate(0,40,9,54);
-g.fillStyle='#c5c6d3';g.fillText('Sumber',10,CY+38);g.fillText('0°',774,CY+48);g.fillText('90°',CX-9,28);g.fillText('180°',12,110);g.textAlign='center';g.fillText('Kuvet · '+L.toFixed(1)+' cm',CX,CY+105);g.restore();g.font='11px monospace';
-for(const p of P){const q=rgb(p.lam);
-if(p.t=='heat'){g.fillStyle=`rgba(255,140,40,${p.life/40})`;g.fillRect(p.x,p.y,3,3);continue}
-if(p.delay>0){g.fillStyle=`rgba(${q},.5)`;g.beginPath();g.arc(p.x,p.y,3+Math.sin(p.delay)*1.5,0,6.3);g.fill();continue}
-g.fillStyle=`rgb(${q})`;g.beginPath();g.arc(p.x,p.y,p.t=='ex'?2.2:2,0,6.3);g.fill()}
-g.fillStyle='#fff';g.fillText(BB?'250–900 nm':'λ '+lam+' nm',12,18)}
+const benchCam={yaw:-0.32,pitch:0.48,zoom:1.06,tYaw:-0.32,tPitch:0.48,tZoom:1.06,preset:'studio',interacted:false};
+const benchPresets={
+ studio:{yaw:-0.32,pitch:0.48,zoom:1.06},
+ cuvette:{yaw:-0.26,pitch:0.36,zoom:1.58},
+ side90:{yaw:0.46,pitch:0.48,zoom:1.12},
+ top:{yaw:0,pitch:1.47,zoom:0.96}
+};
+function draw(){
+ const cv=$('ex'),W=cv.clientWidth||800,Ht=cv.clientHeight||420;
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ const bw=Math.round(W*dpr),bh=Math.round(Ht*dpr);
+ if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}
+ const g=cv.getContext('2d');
+ g.setTransform(dpr,0,0,dpr,0,0);
+ g.clearRect(0,0,W,Ht);
+
+ // Smooth spring damping toward target orbit angle
+ benchCam.yaw+=(benchCam.tYaw-benchCam.yaw)*0.12;
+ benchCam.pitch+=(benchCam.tPitch-benchCam.pitch)*0.12;
+ benchCam.zoom+=(benchCam.tZoom-benchCam.zoom)*0.12;
+
+ const yaw=benchCam.yaw,pitch=benchCam.pitch;
+ const cyYaw=Math.cos(yaw),syYaw=Math.sin(yaw);
+ const cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const camDist=1120,targetZ=54;
+ const focal=Math.min(W*1.12,Ht*2.05)*benchCam.zoom;
+ const ox=W*0.5,oy=Ht*(0.54-0.04*(pitch/1.5));
+ const eyeX=camDist*cp*syYaw,eyeY=camDist*cp*cyYaw,eyeZ=targetZ+camDist*sp;
+
+ const proj=(x,y,z)=>{
+  const rx=x*cyYaw-y*syYaw;
+  const ry=x*syYaw+y*cyYaw;
+  const dz=z-targetZ;
+  const depth=camDist-(ry*cp+dz*sp);
+  const k=focal/Math.max(160,depth);
+  return {x:ox+rx*k,y:oy+(ry*sp-dz*cp)*k,k,d:depth};
+ };
+ const poly=(pts,fill,stroke,lw=1)=>{
+  g.beginPath();
+  for(let i=0;i<pts.length;i++){const p=pts[i];i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)}
+  g.closePath();
+  if(fill){g.fillStyle=fill;g.fill()}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+ };
+ const drawBox=(x0,y0,z0,x1,y1,z1,cols,stroke='rgba(255,255,255,0.12)',lw=0.8)=>{
+  const faces=[
+   {n:[0,0,1],c:cols.top,pts:[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]},
+   {n:[0,0,-1],c:cols.bot||cols.side,pts:[[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]]},
+   {n:[0,1,0],c:cols.front||cols.side,pts:[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]]},
+   {n:[0,-1,0],c:cols.back||cols.side,pts:[[x1,y0,z0],[x0,y0,z0],[x0,y0,z1],[x1,y0,z1]]},
+   {n:[1,0,0],c:cols.right||cols.side,pts:[[x1,y1,z0],[x1,y0,z0],[x1,y0,z1],[x1,y1,z1]]},
+   {n:[-1,0,0],c:cols.left||cols.side,pts:[[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]]}
+  ];
+  const vis=[];
+  for(const f of faces){
+   const cx=(f.pts[0][0]+f.pts[2][0])*0.5,cy=(f.pts[0][1]+f.pts[2][1])*0.5,cz=(f.pts[0][2]+f.pts[2][2])*0.5;
+   const dot=(eyeX-cx)*f.n[0]+(eyeY-cy)*f.n[1]+(eyeZ-cz)*f.n[2];
+   if(dot>0){
+    const dist2=(eyeX-cx)**2+(eyeY-cy)**2+(eyeZ-cz)**2;
+    vis.push({f,dist2});
+   }
+  }
+  vis.sort((a,b)=>b.dist2-a.dist2);
+  for(const {f} of vis) poly(f.pts.map(p=>proj(p[0],p[1],p[2])),f.c,stroke,lw);
+ };
+ const drawPost=(cx,cy,h,r=11)=>{
+  // Base flange + vertical brushed stainless optical post
+  drawBox(cx-18,cy-18,0,cx+18,cy+18,7,{top:'#2e3645',front:'#1b212c',back:'#151a24',left:'#202734',right:'#181e28'},'rgba(255,255,255,0.1)',0.7);
+  const b=proj(cx,cy,6),t=proj(cx,cy,h),rad=Math.max(2.5,r*b.k);
+  const grd=g.createLinearGradient(b.x-rad,0,b.x+rad,0);
+  grd.addColorStop(0,'#475569');grd.addColorStop(0.35,'#cbd5e1');grd.addColorStop(0.68,'#64748b');grd.addColorStop(1,'#334155');
+  g.strokeStyle=grd;g.lineWidth=rad*1.5;g.lineCap='butt';
+  g.beginPath();g.moveTo(b.x,b.y);g.lineTo(t.x,t.y);g.stroke();
+ };
+
+ const beamArr=BB?[185,220,255]:rgb(lam);
+ const beam=beamArr.join(',');
+ const activeDet=detKey();
+ const BZ=74; // Optical beam axis height above breadboard
+ const cw=L*PX,hw=cw*0.5,hd=52; // Cuvette width (dynamic with L) & half-depth
+ const emArr=m.phi>0?rgb(m.em[0]):beamArr;
+ const emStr=emArr.join(',');
+
+ // 1. AMBIENT FLOOR SHADOW & CNC OPTICAL BREADBOARD (GPU-friendly 60fps radial ambient occlusion)
+ const shC=proj(0,0,-26),shRx=Math.max(120,440*shC.k),shRy=Math.max(46,215*shC.k*Math.max(0.32,sp));
+ const shGrad=g.createRadialGradient(shC.x,shC.y,shRx*0.18,shC.x,shC.y,shRx);
+ shGrad.addColorStop(0,'rgba(0,0,0,0.62)');
+ shGrad.addColorStop(0.68,'rgba(0,0,0,0.28)');
+ shGrad.addColorStop(1,'rgba(0,0,0,0)');
+ g.save();g.translate(shC.x,shC.y);g.scale(1,shRy/shRx);g.fillStyle=shGrad;g.beginPath();g.arc(0,0,shRx,0,6.283);g.fill();g.restore();
+
+ drawBox(-392,-182,-22,392,182,0,{
+  top:'#121722',front:'#0b0f17',back:'#0a0d14',left:'#0e131d',right:'#090d14',bot:'#05070b'
+ },'rgba(255,255,255,0.12)',1);
+
+ // Brushed metallic sheen gradient across top surface of breadboard
+ const topCorners=[[-392,-182,0],[392,-182,0],[392,182,0],[-392,182,0]].map(p=>proj(p[0],p[1],p[2]));
+ const boardGrad=g.createLinearGradient(topCorners[0].x,topCorners[0].y,topCorners[2].x,topCorners[2].y);
+ boardGrad.addColorStop(0,'rgba(148,163,184,0.10)');
+ boardGrad.addColorStop(0.45,'rgba(30,41,59,0.03)');
+ boardGrad.addColorStop(1,'rgba(10,132,255,0.06)');
+ poly(topCorners,boardGrad,'rgba(148,163,184,0.22)',1);
+
+ // Precision M6 Tapped Breadboard Mounting Hole Grid
+ g.fillStyle='rgba(3,5,9,0.82)';
+ g.strokeStyle='rgba(255,255,255,0.08)';
+ g.lineWidth=0.6;
+ for(let gx=-350;gx<=350;gx+=35){
+  for(let gy=-140;gy<=140;gy+=35){
+   const p=proj(gx,gy,0.4);
+   const rx=Math.max(1.2,2.6*p.k),ry=Math.max(0.7,rx*Math.max(0.28,sp));
+   g.beginPath();g.ellipse(p.x,p.y,rx,ry,0,0,6.283);g.fill();g.stroke();
+  }
+ }
+
+ // Engraved Optical Axis Rails (0°-180° & 90° centerlines)
+ const rail=(a,b,col,dash=[])=>{
+  const p1=proj(...a),p2=proj(...b);
+  g.save();g.strokeStyle=col;g.lineWidth=1;if(dash.length)g.setLineDash(dash);
+  g.beginPath();g.moveTo(p1.x,p1.y);g.lineTo(p2.x,p2.y);g.stroke();g.restore();
+ };
+ rail([-365,0,0.6],[365,0,0.6],'rgba(148,163,184,0.16)',[6,6]);
+ rail([0,-168,0.6],[0,168,0.6],'rgba(148,163,184,0.14)',[5,6]);
+
+ // Soft Laser Reflection Cast onto the Breadboard Surface
+ g.save();
+ g.globalCompositeOperation='lighter';
+ const flA=proj(-282,0,0.8),flB=proj(344,0,0.8);
+ const flGrad=g.createLinearGradient(flA.x,flA.y,flB.x,flB.y);
+ const trVis=Math.max(0.08,Math.pow(10,-A));
+ flGrad.addColorStop(0,'rgba('+beam+',0.18)');
+ flGrad.addColorStop(0.48,'rgba('+beam+',0.20)');
+ flGrad.addColorStop(0.56,'rgba('+beam+','+(0.16*trVis).toFixed(3)+')');
+ flGrad.addColorStop(1,'rgba('+beam+','+(0.10*trVis).toFixed(3)+')');
+ g.strokeStyle=flGrad;g.lineWidth=Math.max(8,26*proj(0,0,0).k);g.lineCap='round';
+ g.beginPath();g.moveTo(flA.x,flA.y);g.lineTo(flB.x,flB.y);g.stroke();
+ g.restore();
+
+ // Helper to draw optical hardware assemblies so we can depth-sort around the cuvette!
+ const drawLaser=()=>{
+  drawPost(-334,0,BZ-22,10);
+  // Main machined laser housing
+  drawBox(-378,-26,BZ-22,-294,26,BZ+22,{
+   top:'#333d4e',front:'#212836',back:'#181e29',left:'#1b222e',right:'#2a3342',bot:'#141822'
+  },'rgba(255,255,255,0.16)',0.9);
+  // Heatsink cooling fins along top
+  for(let fx=-368;fx<=-308;fx+=10){
+   const a=proj(fx,-23,BZ+22.4),b=proj(fx,23,BZ+22.4);
+   g.strokeStyle='rgba(7,10,16,0.75)';g.lineWidth=Math.max(1.2,2.5*a.k);
+   g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+  }
+  // Brushed titanium collimator nozzle collar
+  drawBox(-294,-14,BZ-14,-278,14,BZ+14,{
+   top:'#64748b',front:'#475569',back:'#334155',right:'#94a3b8',left:'#334155',bot:'#1e293b'
+  },'rgba(255,255,255,0.25)',0.8);
+  // Glowing Laser Aperture + Status LED
+  const ap=proj(-277,0,BZ),led=proj(-362,15,BZ+22.8);
+  g.save();g.globalCompositeOperation='lighter';
+  const apR=Math.max(4,12*ap.k);
+  const ag=g.createRadialGradient(ap.x,ap.y,0,ap.x,ap.y,apR*2.2);
+  ag.addColorStop(0,'rgba(255,255,255,0.95)');
+  ag.addColorStop(0.32,'rgba('+beam+',0.85)');
+  ag.addColorStop(1,'rgba('+beam+',0)');
+  g.fillStyle=ag;g.beginPath();g.arc(ap.x,ap.y,apR*2.2,0,6.283);g.fill();
+  g.fillStyle='rgb('+beam+')';g.beginPath();g.arc(led.x,led.y,Math.max(2,3.4*led.k),0,6.283);g.fill();
+  g.restore();
+ };
+
+ const drawDet0=()=>{
+  const act=activeDet==='f';
+  drawPost(356,0,BZ-28,10);
+  drawBox(336,-34,BZ-28,376,34,BZ+28,{
+   top:act?'#273b4f':'#2a3240',front:act?'#1c2c3d':'#1c222e',back:'#151a24',
+   left:act?'#2b435a':'#222936',right:'#161b25',bot:'#121620'
+  },act?'rgba(90,200,250,0.65)':'rgba(255,255,255,0.14)',act?1.25:0.85);
+  // Recessed photodiode collection lens facing -X
+  const lc=proj(335,0,BZ),lr=Math.max(4,16*lc.k);
+  const lg=g.createRadialGradient(lc.x,lc.y,0,lc.x,lc.y,lr*1.5);
+  lg.addColorStop(0,act?'rgba(90,200,250,0.6)':'rgba(148,163,184,0.28)');
+  lg.addColorStop(0.7,act?'rgba(10,132,255,0.22)':'rgba(30,41,59,0.25)');
+  lg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=lg;g.beginPath();g.arc(lc.x,lc.y,lr*1.5,0,6.283);g.fill();
+ };
+
+ const drawDet90=(isFar)=>{
+  const act=activeDet==='s';
+  const yc=isFar?-152:152;
+  if(isFar){
+   drawPost(0,yc,BZ-24,9);
+   drawBox(-34,yc-16,BZ-24,34,yc+16,BZ+24,{
+    top:act?'#273b4f':'#2a3240',front:act?'#2b435a':'#222936',back:'#151a24',
+    left:'#1d2431',right:'#181e29',bot:'#121620'
+   },act?'rgba(90,200,250,0.65)':'rgba(255,255,255,0.14)',act?1.25:0.85);
+   const lc=proj(0,yc+16.5,BZ),lr=Math.max(4,15*lc.k);
+   const lg=g.createRadialGradient(lc.x,lc.y,0,lc.x,lc.y,lr*1.4);
+   lg.addColorStop(0,act?'rgba(90,200,250,0.62)':'rgba(148,163,184,0.25)');
+   lg.addColorStop(1,'rgba(0,0,0,0)');
+   g.fillStyle=lg;g.beginPath();g.arc(lc.x,lc.y,lr*1.4,0,6.283);g.fill();
+  }else{
+   // Low-profile front optical aperture port so it never obscures the cuvette
+   drawBox(-30,yc-10,0,30,yc+10,16,{
+    top:act?'#243c52':'#222936',front:'#171c26',back:'#1b2230',left:'#181e28',right:'#181e28'
+   },act?'rgba(90,200,250,0.5)':'rgba(255,255,255,0.12)',0.9);
+  }
+ };
+
+ const drawDet180=()=>{
+  const act=activeDet==='b';
+  drawPost(-264,-98,BZ-20,8);
+  drawBox(-284,-116,BZ-20,-244,-80,BZ+20,{
+   top:act?'#273b4f':'#2a3240',front:act?'#2b435a':'#222936',back:'#151a24',
+   left:'#1b222e',right:act?'#2a4258':'#202836',bot:'#121620'
+  },act?'rgba(90,200,250,0.65)':'rgba(255,255,255,0.14)',act?1.25:0.85);
+  const lc=proj(-243,-88,BZ),lr=Math.max(3.5,12*lc.k);
+  const lg=g.createRadialGradient(lc.x,lc.y,0,lc.x,lc.y,lr*1.4);
+  lg.addColorStop(0,act?'rgba(90,200,250,0.65)':'rgba(148,163,184,0.24)');
+  lg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=lg;g.beginPath();g.arc(lc.x,lc.y,lr*1.4,0,6.283);g.fill();
+ };
+
+ // Cuvette Base Pedestal Mount
+ const drawPedestal=()=>{
+  drawBox(-hw-16,-hd-16,0,hw+16,hd+16,16,{
+   top:'#232b38',front:'#141923',back:'#11161f',left:'#181e2a',right:'#131822'
+  },'rgba(255,255,255,0.13)',0.9);
+  // Precision corner retaining posts
+  const pSz=8;
+  [[-hw-4,-hd-4],[hw-4,-hd-4],[-hw-4,hd-4],[hw-4,hd-4]].forEach(([px,py])=>{
+   drawBox(px,py,16,px+pSz,py+pSz,34,{top:'#384354',front:'#1d2431',back:'#161b26',left:'#222a38',right:'#1a202c'},'rgba(255,255,255,0.12)',0.6);
+  });
+ };
+
+ // Depth-sort hardware assemblies behind vs in front of the central cuvette
+ const hwItems=[
+  {z:proj(-334,0,BZ).d,fn:drawLaser},
+  {z:proj(356,0,BZ).d,fn:drawDet0},
+  {z:proj(0,-152,BZ).d,fn:()=>drawDet90(true)},
+  {z:proj(0,152,10).d,fn:()=>drawDet90(false)},
+  {z:proj(-264,-98,BZ).d,fn:drawDet180}
+ ];
+ const cuvCenterDepth=proj(0,0,BZ).d;
+ hwItems.filter(it=>it.z>=cuvCenterDepth).sort((a,b)=>b.z-a.z).forEach(it=>it.fn());
+ drawPedestal();
+
+ // 2. QUARTZ CUVETTE — BACK GLASS FACES (drawn before interior liquid & photons)
+ const cZ0=16,cZ1=146,liqZ=124;
+ const cuvFaces=[
+  {n:[0,-1,0],pts:[[hw,-hd,cZ0],[-hw,-hd,cZ0],[-hw,-hd,cZ1],[hw,-hd,cZ1]]},
+  {n:[0,1,0],pts:[[-hw,hd,cZ0],[hw,hd,cZ0],[hw,hd,cZ1],[-hw,hd,cZ1]]},
+  {n:[-1,0,0],pts:[[-hw,-hd,cZ0],[-hw,hd,cZ0],[-hw,hd,cZ1],[-hw,-hd,cZ1]]},
+  {n:[1,0,0],pts:[[hw,hd,cZ0],[hw,-hd,cZ0],[hw,-hd,cZ1],[hw,hd,cZ1]]},
+  {n:[0,0,1],pts:[[-hw,-hd,cZ1],[hw,-hd,cZ1],[hw,hd,cZ1],[-hw,hd,cZ1]]}
+ ];
+ const backGlass=[],frontGlass=[];
+ for(const f of cuvFaces){
+  const fcx=(f.pts[0][0]+f.pts[2][0])*0.5,fcy=(f.pts[0][1]+f.pts[2][1])*0.5,fcz=(f.pts[0][2]+f.pts[2][2])*0.5;
+  const dot=(eyeX-fcx)*f.n[0]+(eyeY-fcy)*f.n[1]+(eyeZ-fcz)*f.n[2];
+  const dist2=(eyeX-fcx)**2+(eyeY-fcy)**2+(eyeZ-fcz)**2;
+  (dot>0?frontGlass:backGlass).push({f,dist2});
+ }
+ backGlass.sort((a,b)=>b.dist2-a.dist2);
+ for(const {f} of backGlass){
+  poly(f.pts.map(p=>proj(p[0],p[1],p[2])),'rgba(148,197,235,0.055)','rgba(186,230,253,0.16)',0.8);
+ }
+
+ // 3. SAMPLE LIQUID VOLUME + INNER-FILTER ZONE + COLLOID PARTICLES
+ const liqTint=m.phi>0&&A>0.02?`rgba(${emStr},${Math.min(0.22,0.07+A*0.09).toFixed(3)})`:'rgba(100,190,225,0.085)';
+ drawBox(-hw+2,-hd+2,cZ0+2,hw-2,hd-2,liqZ,{
+  top:`rgba(${m.phi>0&&A>0.02?emStr:'148,220,248'},0.18)`,
+  front:liqTint,back:liqTint,left:liqTint,right:liqTint,bot:'rgba(56,189,248,0.06)'
+ },'rgba(186,230,253,0.14)',0.6);
+
+ // 90° Inner-Filter Acceptance Volume (center ±35 slice)
+ const zw=Math.min(35,hw-1);
+ const zoneEdges=[
+  [[-zw,-hd,cZ0],[-zw,-hd,cZ1]],[[zw,-hd,cZ0],[zw,-hd,cZ1]],
+  [[-zw,hd,cZ0],[-zw,hd,cZ1]],[[zw,hd,cZ0],[zw,hd,cZ1]],
+  [[-zw,-hd,liqZ],[-zw,hd,liqZ]],[[zw,-hd,liqZ],[zw,hd,liqZ]]
+ ];
+ g.save();g.strokeStyle='rgba(52,211,153,0.34)';g.lineWidth=0.9;g.setLineDash([3,4]);
+ for(const [a,b] of zoneEdges){const pa=proj(...a),pb=proj(...b);g.beginPath();g.moveTo(pa.x,pa.y);g.lineTo(pb.x,pb.y);g.stroke()}
+ g.restore();
+
+ // 3D Suspended Colloidal / Turbidity Particles
+ const turbN=Math.min(180,Math.round(+$('turb').value*1.8));
+ if(turbN>0){
+  g.fillStyle='rgba(203,213,225,0.55)';
+  for(let n=0;n<turbN;n++){
+   const tx=-hw+4+((n*7919)%1000)/1000*(cw-8);
+   const ty=-hd+4+((n*104729)%1000)/1000*(hd*2-8);
+   const tz=cZ0+6+((n*3571)%1000)/1000*(liqZ-cZ0-10);
+   const tp=proj(tx,ty,tz);
+   g.beginPath();g.arc(tp.x,tp.y,Math.max(0.8,1.5*tp.k),0,6.283);g.fill();
+  }
+ }
+
+ // 4. VOLUMETRIC 3D LASER BEAM (with Beer-Lambert Exponential Attenuation)
+ const drawBeamSeg=(xA,xB,alpha,colStr,wMul=1)=>{
+  if(alpha<=0.01)return;
+  const pA=proj(xA,0,BZ),pB=proj(xB,0,BZ);
+  const rOuter=Math.max(4,14*wMul*(pA.k+pB.k)*0.5);
+  const rCore=Math.max(1.4,3.4*wMul*(pA.k+pB.k)*0.5);
+  g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+  g.strokeStyle=`rgba(${colStr},${(alpha*0.24).toFixed(3)})`;g.lineWidth=rOuter;
+  g.beginPath();g.moveTo(pA.x,pA.y);g.lineTo(pB.x,pB.y);g.stroke();
+  g.strokeStyle=`rgba(${colStr},${(alpha*0.58).toFixed(3)})`;g.lineWidth=rCore*1.8;
+  g.beginPath();g.moveTo(pA.x,pA.y);g.lineTo(pB.x,pB.y);g.stroke();
+  g.strokeStyle=`rgba(255,255,255,${(alpha*0.72).toFixed(3)})`;g.lineWidth=Math.max(0.9,rCore*0.65);
+  g.beginPath();g.moveTo(pA.x,pA.y);g.lineTo(pB.x,pB.y);g.stroke();
+  g.restore();
+ };
+ // Incident beam (Laser -> Cuvette Entry)
+ drawBeamSeg(-277,-hw,0.92,beam,1);
+ // Internal beam across sample liquid (16 exponential Beer-Lambert slices + fluorescence glow)
+ const segs=16;
+ for(let i=0;i<segs;i++){
+  const t0=i/segs,t1=(i+1)/segs,tm=(t0+t1)*0.5;
+  const atten=Math.pow(10,-A*tm);
+  drawBeamSeg(-hw+cw*t0,-hw+cw*t1,0.92*atten,beam,1.06);
+  if(m.phi>0&&A>0.02){
+   const fg=0.45*m.phi*Math.min(1,A*0.7)*atten;
+   drawBeamSeg(-hw+cw*t0,-hw+cw*t1,fg,emStr,2.2);
+  }
+ }
+ // Transmitted beam (Cuvette Exit -> 0° Detector)
+ const transAlpha=0.12+0.80*Math.pow(10,-A);
+ drawBeamSeg(hw,336,transAlpha,beam,0.96);
+
+ // 5. TRUE 3D GLOWING MONTE CARLO PHOTONS & EXCITED STATES
+ g.save();
+ g.globalCompositeOperation='lighter';
+ for(const p of P){
+  if(p.z===undefined){
+   if(p.t==='ex') p.z=(Math.random()-0.5)*7;
+   else{p.z=(Math.random()-0.5)*10;p.vz=(Math.random()-0.5)*2.2}
+  }
+  if(!paused&&p.t!=='ex'&&p.t!=='heat'&&!(p.delay>0)) p.z=Math.max(-52,Math.min(48,(p.z||0)+(p.vz||0)));
+  const wx=p.x-CX;
+  const wy=p.t==='ex'?(p.y-CY)*0.55:(p.y-CY);
+  const wz=p.t==='heat'?BZ+(40-p.life)*1.45:BZ+(p.z||0);
+  const sp3=proj(wx,wy,wz);
+  const q=rgb(p.lam);
+  if(p.t==='heat'){
+   const a=Math.max(0,p.life/40);
+   const r=Math.max(2,4.6*sp3.k);
+   g.fillStyle=`rgba(255,148,54,${(a*0.75).toFixed(2)})`;
+   g.beginPath();g.arc(sp3.x,sp3.y,r,0,6.283);g.fill();
+   continue;
+  }
+  if(p.delay>0){
+   const pulse=3.5+Math.sin(p.delay*0.35)*2.2;
+   const r=Math.max(2.6,pulse*sp3.k);
+   g.fillStyle=`rgba(${q},0.42)`;
+   g.beginPath();g.arc(sp3.x,sp3.y,r*1.8,0,6.283);g.fill();
+   g.fillStyle=`rgba(255,255,255,0.85)`;
+   g.beginPath();g.arc(sp3.x,sp3.y,r*0.55,0,6.283);g.fill();
+   continue;
+  }
+  // Motion light trail
+  const pv=proj(wx-(p.vx||0)*2.2,wy-(p.vy||0)*2.2,wz-(p.vz||0)*2.2);
+  g.strokeStyle=`rgba(${q},0.52)`;
+  g.lineWidth=Math.max(1.2,(p.t==='ex'?2.5:2.2)*sp3.k);
+  g.beginPath();g.moveTo(pv.x,pv.y);g.lineTo(sp3.x,sp3.y);g.stroke();
+  // Outer bloom + hot white core
+  const r=Math.max(1.8,(p.t==='ex'?3.0:2.8)*sp3.k);
+  g.fillStyle=`rgba(${q},0.46)`;
+  g.beginPath();g.arc(sp3.x,sp3.y,r*1.9,0,6.283);g.fill();
+  g.fillStyle='rgba(255,255,255,0.92)';
+  g.beginPath();g.arc(sp3.x,sp3.y,r*0.65,0,6.283);g.fill();
+ }
+ g.restore();
+
+ // 6. QUARTZ CUVETTE — FRONT GLASS FACES & SPECULAR HIGHLIGHTS (layered OVER interior photons!)
+ frontGlass.sort((a,b)=>b.dist2-a.dist2);
+ for(const {f} of frontGlass){
+  const pts2=f.pts.map(p=>proj(p[0],p[1],p[2]));
+  const grd=g.createLinearGradient(pts2[0].x,pts2[0].y,pts2[2].x,pts2[2].y);
+  grd.addColorStop(0,'rgba(224,242,254,0.16)');
+  grd.addColorStop(0.28,'rgba(186,230,253,0.03)');
+  grd.addColorStop(0.72,'rgba(125,211,252,0.04)');
+  grd.addColorStop(1,'rgba(224,242,254,0.19)');
+  poly(pts2,grd,'rgba(206,236,255,0.44)',1.15);
+ }
+ // Liquid Meniscus Rim Highlight
+ const menPts=[[-hw+2,-hd+2,liqZ],[hw-2,-hd+2,liqZ],[hw-2,hd-2,liqZ],[-hw+2,hd-2,liqZ]].map(p=>proj(p[0],p[1],p[2]));
+ poly(menPts,null,'rgba(186,240,255,0.52)',1.15);
+
+ // Foreground optical hardware (in front of cuvette for current orbit angle)
+ hwItems.filter(it=>it.z<cuvCenterDepth).sort((a,b)=>b.z-a.z).forEach(it=>it.fn());
+
+ // 7. CRISP 3D FLOATING CALLOUT BADGES
+ const tag3D=(wx,wy,wz,text,active=false)=>{
+  const p=proj(wx,wy,wz);
+  g.save();
+  g.font='600 10.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';
+  const tw=g.measureText(text).width+16,th=21,rx=p.x-tw*0.5,ry=p.y-th*0.5;
+  g.fillStyle=active?'rgba(10,132,255,0.28)':'rgba(9,13,21,0.74)';
+  g.strokeStyle=active?'rgba(90,200,250,0.75)':'rgba(255,255,255,0.14)';
+  g.lineWidth=1;
+  g.beginPath();g.roundRect(rx,ry,tw,th,999);g.fill();g.stroke();
+  g.fillStyle=active?'#e0f7ff':'#cbd5e1';
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillText(text,p.x,p.y+0.5);
+  g.restore();
+ };
+ tag3D(-336,0,BZ+42,'Sumber',false);
+ tag3D(0,0,cZ1+20,'Kuvet · '+L.toFixed(1)+' cm',false);
+ tag3D(356,0,BZ+46,'0° UV-Vis',activeDet==='f');
+ tag3D(0,-152,BZ+42,'90° Fluor.',activeDet==='s');
+ tag3D(-264,-98,BZ+38,'180° Raman',activeDet==='b');
+
+ // Update live 3D HUD pills
+ const hudLam=$('hudLam'),hudDet=$('hudDet');
+ if(hudLam)hudLam.textContent=BB?'250–900 nm · Broadband':'λ '+lam+' nm · Laser';
+ if(hudDet)hudDet.textContent='Detektor '+({f:'0° UV-Vis',s:'90° Fluoresensi',b:'180° Raman'}[activeDet]);
+}
 function axes(g,ymax,lab){g.strokeStyle='rgba(148,163,184,0.16)';g.fillStyle='#94a3b8';g.font='11px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';g.lineWidth=1;
 for(let x=300;x<=900;x+=100){const px=(x-250)/650*760+30;g.beginPath();g.moveTo(px,10);g.lineTo(px,160);g.stroke();g.fillText(x,px-9,176)}
 g.fillText('λ (nm)',760,186);g.fillText(lab,34,22)}
@@ -680,6 +1071,40 @@ structureLabel();$('mol').addEventListener('change',structureLabel);$('case').ad
  document.querySelectorAll('input[type="range"]').forEach(r=>{syncRange(r);r.addEventListener('input',()=>syncRange(r));r.addEventListener('change',()=>syncRange(r))});
  const _origChg=chg;
  chg=function(){_origChg();document.querySelectorAll('input[type="range"]').forEach(syncRange)};
+
+ // 8. Interactive 3D Optical Bench HUD & Smooth Orbit Controls
+ const scene=$('scene'),exCv=$('ex');
+ const hudTop=document.createElement('div');hudTop.className='benchHudTop';
+ hudTop.innerHTML='<span class="benchHudPill"><i class="benchHudDot" aria-hidden="true"></i><span id="hudLam">λ 532 nm · Laser</span></span><span class="benchHudPill" id="hudDet">Detektor 90° Fluoresensi</span>';
+ const hudBot=document.createElement('div');hudBot.className='benchHudBottom';
+ hudBot.innerHTML='<div class="camBar" role="group" aria-label="Sudut kamera 3D"><button data-cam="studio" aria-pressed="true">3D Studio</button><button data-cam="cuvette" aria-pressed="false">Kuvet</button><button data-cam="side90" aria-pressed="false">Detektor 90°</button><button data-cam="top" aria-pressed="false">Atas 2D</button></div><span class="orbitHint" id="orbitHint">Seret untuk putar 3D</span>';
+ scene.append(hudTop,hudBot);
+ const setCamPreset=key=>{
+  const p=benchPresets[key];if(!p)return;
+  benchCam.preset=key;benchCam.tYaw=p.yaw;benchCam.tPitch=p.pitch;benchCam.tZoom=p.zoom;
+  hudBot.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cam===key)));
+ };
+ hudBot.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(b)setCamPreset(b.dataset.cam)});
+ let drag3d=null;
+ exCv.addEventListener('pointerdown',e=>{
+  drag3d={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:benchCam.tYaw,pitch:benchCam.tPitch,isTouch:e.pointerType==='touch'};
+  exCv.setPointerCapture(e.pointerId);exCv.classList.add('isDragging');
+ });
+ exCv.addEventListener('pointermove',e=>{
+  if(!drag3d||e.pointerId!==drag3d.id)return;
+  const dx=e.clientX-drag3d.x,dy=e.clientY-drag3d.y;
+  if(Math.abs(dx)>4||Math.abs(dy)>4){
+   benchCam.tYaw=Math.max(-1.25,Math.min(1.25,drag3d.yaw+dx*0.0065));
+   if(!drag3d.isTouch||Math.abs(dx)<Math.abs(dy)*1.4){
+    benchCam.tPitch=Math.max(0.16,Math.min(1.48,drag3d.pitch+dy*0.0055));
+   }
+   if(!benchCam.interacted){benchCam.interacted=true;$('orbitHint')?.classList.add('isHidden')}
+  }
+ });
+ const endDrag=e=>{if(drag3d&&e.pointerId===drag3d.id){drag3d=null;exCv.classList.remove('isDragging')}};
+ exCv.addEventListener('pointerup',endDrag);
+ exCv.addEventListener('pointercancel',endDrag);
+ exCv.addEventListener('dblclick',()=>setCamPreset('studio'));
  instrumentReadout();
 })();
 </script></body></html>
