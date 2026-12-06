@@ -3346,6 +3346,49 @@ details[open] > summary::after {
   }
 }
 
+.siteCredit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 28px auto 0;
+  padding: 18px 16px 4px;
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-tertiary);
+  font-family: var(--font-text);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.siteCredit strong {
+  color: var(--ink-secondary);
+  font-weight: 620;
+}
+
+.siteCredit i {
+  width: 3px;
+  height: 3px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+@media (max-width: 800px) {
+  .siteCredit {
+    flex-wrap: wrap;
+    gap: 4px 7px;
+    margin-top: 22px;
+    padding: 16px 10px 6px;
+    font-size: 10.5px;
+  }
+
+  .siteCredit > span:first-child {
+    flex-basis: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
